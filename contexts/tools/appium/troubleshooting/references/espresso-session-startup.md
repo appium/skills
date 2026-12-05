@@ -25,7 +25,7 @@ id: appium.troubleshooting.references.espresso-session-startup
 This file is a shortcut into the official driver docs, not a replacement for them.
 
 ## Local Triage
-1. Run the driver's static APK check (`appium driver run espresso diagnose-app --app <path-to-apk>`, or with `npx --no-install appium` in local mode) when an APK path is available to surface manifest permission, obfuscation, and AndroidX/Compose alignment issues before changing capabilities.
+1. On Espresso driver 8.6.0+, run the driver's static APK check (`appium driver run espresso diagnose-app -- --app=/path/to/app.apk`, or with `npx --no-install appium` in local mode) when an APK path is available to surface manifest permission, obfuscation, and AndroidX/Compose alignment issues before changing capabilities. On earlier Espresso driver versions, skip `diagnose-app` and proceed directly to the Appium server log and `adb logcat` checks below.
 2. Separate instrumentation/build/classpath failures (`Espresso server has failed to start`, Gradle build failures, `NoSuchMethodError`, `Resources$NotFoundException`, missing `INTERNET` permission) from activity launch failures (`SecurityException: Permission Denial`, `never started`).
 3. If the AUT does not use Jetpack Compose and startup fails on Compose classes, disable Compose support in `appium:espressoBuildConfig` (`{"composeSupport": false}`) and leave the `driver` setting at `espresso`.
 4. If the AUT uses Jetpack Compose and `adb logcat` shows `NoSuchMethodError` or Compose runtime conflicts, align `toolsVersions.composeVersion` and `toolsVersions.compileSdk` inside `appium:espressoBuildConfig` with the AUT.
