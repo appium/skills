@@ -91,6 +91,21 @@ test("checks parse evidence beyond the old truncation boundary", () => {
   assert.equal(parseDriverVersion(result.stdout, "uiautomator2"), "9.0.0");
 });
 
+test("doctor status and evidence require an exact zero count", () => {
+  for (const count of [0, 1, 10, 20]) {
+    const line = count + " required fixes needed";
+    const doctor = { ok: true, stderr: "\u001b[32m" + line + "\u001b[0m" };
+    assert.equal(driverDoctorStatus(doctor).requiredOk, count === 0);
+    const [evidence] = summarizeReport({ doctor }).doctorEvidence;
+    assert.equal(evidence.requiredPassLine, count === 0 ? line : "");
+  }
+});
+
+test("a driver without exported doctor checks has no doctor gate to run", () => {
+  const doctor = { ok: true, stdout: 'The driver "chromium" does not export any doctor checks' };
+  assert.deepEqual(driverDoctorStatus(doctor), { supported: false, requiredOk: false });
+});
+
 test("capture overflow is explicit and cannot pass", () => {
   const result = run(process.execPath, ["-e", 'process.stdout.write("x".repeat(100000))'], { maxBuffer: 1024 });
   assert.equal(result.ok, false);
