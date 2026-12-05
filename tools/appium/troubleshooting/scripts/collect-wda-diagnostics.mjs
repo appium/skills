@@ -13,8 +13,12 @@ export function sanitizeDiagnosticText(value) {
     .replace(/\u001b\[[0-9;]*m/g, "")
     .replace(/(https?:\/\/)[^\s/@]+:[^\s/@]+@/g, "$1<redacted>@")
     .replace(/([?&](?:token|key|password|secret)=)[^&\s]+/gi, "$1<redacted>")
-    .replace(/\b(DEVELOPMENT_TEAM|xcodeOrgId)\s*[=:]\s*["']?[A-Z0-9]{10}["']?/g, "$1=<redacted-team-id>")
+    .replace(
+      /\b(DEVELOPMENT_TEAM|xcodeOrgId)(?:\\?["'])?\s*[=:]\s*(?:\\?["'])?[A-Za-z0-9]{10}\b(?:\\?["'])?/g,
+      "$1=<redacted-team-id>",
+    )
     .replace(/(Apple Development|Apple Distribution|iPhone Developer|iPhone Distribution):\s*[^\n"')]*/g, "$1: <redacted-identity>")
+    .replace(/\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/g, "<redacted-udid>")
     .replace(/\b[0-9a-fA-F]{8}-[0-9a-fA-F]{16}\b/g, "<redacted-udid>")
     .replace(/\b[0-9a-fA-F]{40}\b/g, "<redacted-udid>");
 }
@@ -35,6 +39,19 @@ function sanitizeUrl(rawUrl) {
   } catch {
     return sanitizeDiagnosticText(rawUrl).replace(/\/$/, "");
   }
+}
+
+function buildWdaStatusUrl(rawUrl) {
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("WDA URL must use http:// or https://");
+  }
+  let end = parsed.pathname.length;
+  while (end > 0 && parsed.pathname.charCodeAt(end - 1) === 47) end -= 1;
+  const basePath = parsed.pathname.slice(0, end);
+  parsed.pathname = basePath.endsWith("/status") ? basePath : `${basePath}/status`;
+  parsed.hash = "";
+  return parsed.toString();
 }
 
 export function parseWdaDiagnosticArgs(args = process.argv.slice(2)) {
@@ -219,9 +236,17 @@ export function inspectDerivedDataWda(derivedDataInput, discoveredPaths = [], ma
   }
 
   const uniqueWdaDirs = [...new Set(wdaDirectories)].sort((a, b) => safeMtime(b) - safeMtime(a));
-  const artifacts = uniqueWdaDirs.flatMap((dir) =>
-    collectWdaLogFiles(existsSync(path.join(dir, "Logs/Test")) ? path.join(dir, "Logs/Test") : dir),
-  );
+  const seenArtifacts = new Set();
+  const artifacts = uniqueWdaDirs
+    .flatMap((dir) =>
+      collectWdaLogFiles(existsSync(path.join(dir, "Logs/Test")) ? path.join(dir, "Logs/Test") : dir),
+    )
+    .filter((item) => {
+      if (seenArtifacts.has(item.path)) return false;
+      seenArtifacts.add(item.path);
+      return true;
+    })
+    .sort((a, b) => (b.mtimeMs - a.mtimeMs) || a.path.localeCompare(b.path));
   const logFiles = artifacts.filter((item) => item.type === "log");
   const xcresultBundles = artifacts.filter((item) => item.type === "xcresult");
 
@@ -267,8 +292,24 @@ export function inspectDerivedDataWda(derivedDataInput, discoveredPaths = [], ma
 }
 
 export async function probeWdaStatus(wdaUrl, timeoutMs = 5000) {
-  const baseUrl = sanitizeUrl(wdaUrl);
-  const statusUrl = `${wdaUrl.replace(/\/$/, "")}/status`;
+  let statusUrl;
+  try {
+    statusUrl = buildWdaStatusUrl(wdaUrl);
+  } catch (error) {
+    const sanitizedInput = sanitizeUrl(wdaUrl);
+    return {
+      command: `GET ${sanitizedInput}`,
+      url: sanitizedInput,
+      ok: false,
+      httpOk: false,
+      ready: null,
+      status: null,
+      stdout: "",
+      stderr: "",
+      error: sanitizeDiagnosticText(error.message),
+    };
+  }
+  const sanitizedStatusUrl = sanitizeUrl(statusUrl);
   try {
     const response = await fetch(statusUrl, {
       signal: AbortSignal.timeout(timeoutMs),
@@ -280,21 +321,57 @@ export async function probeWdaStatus(wdaUrl, timeoutMs = 5000) {
     } catch {
       // Non-JSON response body.
     }
-    const valueObject = payload && typeof payload === "object" && typeof payload.value === "object" && payload.value !== null;
-    const ok = response.ok && Boolean(valueObject);
+    const httpOk = response.ok;
+    const valueObject =
+      payload &&
+      typeof payload === "object" &&
+      !Array.isArray(payload) &&
+      typeof payload.value === "object" &&
+      payload.value !== null &&
+      !Array.isArray(payload.value)
+        ? payload.value
+        : null;
+    const explicitReady = valueObject && typeof valueObject.ready === "boolean" ? valueObject.ready : null;
+    const state =
+      valueObject && typeof valueObject.state === "string" && valueObject.state.trim()
+        ? valueObject.state.trim()
+        : null;
+    const osName =
+      valueObject && typeof valueObject.os?.name === "string" && valueObject.os.name.trim()
+        ? valueObject.os.name.trim()
+        : null;
+    const normalizedState = state ? state.toLowerCase() : null;
+    const ready =
+      httpOk && valueObject
+        ? explicitReady !== null
+          ? explicitReady
+          : normalizedState === "success" || normalizedState === "ready"
+            ? true
+            : null
+        : null;
+    const ok = Boolean(httpOk && valueObject && ready === true);
+    const statusSummary = {};
+    if (explicitReady !== null) statusSummary.ready = explicitReady;
+    if (state !== null) statusSummary.state = state;
+    if (osName !== null) statusSummary.os = osName;
+    const hasStatusSummary = Object.keys(statusSummary).length > 0;
     return {
-      command: `GET ${baseUrl}/status`,
-      url: baseUrl,
+      command: `GET ${sanitizedStatusUrl}`,
+      url: sanitizedStatusUrl,
       ok,
+      httpOk,
+      ready,
       status: response.status,
-      stdout: ok ? sanitizeDiagnosticText(JSON.stringify({ state: payload.value.state || "ready", os: payload.value.os?.name })) : "",
-      stderr: ok ? "" : sanitizeDiagnosticText(text.slice(0, 400) || `HTTP ${response.status}`),
+      stdout: httpOk && valueObject && hasStatusSummary ? sanitizeDiagnosticText(JSON.stringify(statusSummary)) : "",
+      stderr: httpOk && valueObject && hasStatusSummary ? "" : sanitizeDiagnosticText(text.slice(0, 400) || `HTTP ${response.status}`),
     };
   } catch (error) {
     return {
-      command: `GET ${baseUrl}/status`,
-      url: baseUrl,
+      command: `GET ${sanitizedStatusUrl}`,
+      url: sanitizedStatusUrl,
       ok: false,
+      httpOk: false,
+      ready: null,
       status: null,
       stdout: "",
       stderr: "",
@@ -360,6 +437,8 @@ export async function collectWdaDiagnostics(options = {}) {
 
   const appiumLogOk = !appiumLog || appiumLogReport.exists;
   const derivedDataOk = !derivedData || existsSync(derivedData);
+  const wdaStatusHttpOk = wdaStatus ? wdaStatus.httpOk : null;
+  const wdaReady = wdaStatus ? wdaStatus.ready : null;
   const wdaStatusOk = wdaStatus ? wdaStatus.ok : null;
   const hasEvidence =
     appiumLogReport.exists ||
@@ -378,6 +457,8 @@ export async function collectWdaDiagnostics(options = {}) {
       xcresultBundlesFound: derivedDataReport.xcresultBundles.length,
       discoveredWdaUrls: serverUrls,
       failureSignals: combinedSignals,
+      wdaStatusHttpOk,
+      wdaReady,
       wdaStatusOk,
     },
   };
