@@ -1,6 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { doctorRequiredOk } from "./env-check-helpers.mjs";
 
 // Reporting flags are removed before a command's own argument validation.
 export function reportingOptions(args = process.argv.slice(2), defaultFormat = "full") {
@@ -41,7 +42,7 @@ export function summarizeReport(report) {
       const result = { ok: value.ok };
       if (value.status !== undefined) result.status = value.status;
       if (/doctor/i.test(keyPath)) {
-        const passLine = output.split(/\r?\n/).find((line) => /0 required fixes needed/i.test(line));
+        const passLine = output.split(/\r?\n/).find(doctorRequiredOk);
         const item = { check: keyPath, ok: value.ok, requiredPassLine: excerpt(passLine) };
         doctorEvidence.push(item);
       } else if (/version/i.test(keyPath) && value.ok) {

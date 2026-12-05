@@ -49,15 +49,21 @@ is needed, resolve `APPIUM_VERSION` to an exact version before running an instal
    not treat this skills repository as the target project by default.
 2. If a project range is specified, use its compatible locked version, or resolve
    an exact version within that range from npm package metadata.
-3. If there is no pin or project approval requirement, select the latest stable
-   Appium 3.x version compatible with the selected driver and host Node/npm engine
-   ranges using current package metadata. Record the exact version and source.
+3. When neither the user nor the project specifies a version and project policy
+   permits installation, select the latest stable Appium 4.x release compatible
+   with all selected drivers and the host Node/npm versions. Resolve it from
+   current npm package metadata and record the exact version and source.
 4. If pins conflict, compatibility cannot be established, or project policy
    requires an approval not yet given, report the specific blocker and needed
    decision. Do not invent an approved version or silently replace a pin.
 
 In local mode, dependency-file changes still require authorization under the
 local command profile. Resolving a version does not authorize an unrelated upgrade.
+
+For an Appium 4 target, check the exact server package's `engines` and each
+selected driver's `peerDependencies.appium` before installation. Appium 4.0.2
+requires Node `^22.22.2 || ^24.15.0 || >=26.0.0` and npm `>=10`. The Node
+helper's `nodeMajorAtLeast20` check alone cannot establish compatibility.
 
 ## Completion Criteria
 

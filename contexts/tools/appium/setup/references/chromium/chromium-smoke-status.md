@@ -28,3 +28,7 @@ to create and delete one browser session. Pass `--browser edge`,
 `--browser-binary <path>`, or `--driver-executable <path>` when needed.
 Downloads remain disabled unless `--allow-driver-download` is explicitly
 approved. Require `summary.sessionRequiredOk: true` as well as server cleanup.
+
+If session creation rejects the executable's SHA-256 checksum, select an
+official browser-driver build compatible with the browser and listed in the
+installed driver's checksum data. Retry the smoke check with that executable.

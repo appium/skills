@@ -98,7 +98,7 @@ export function driverInstalled(output, driverName) {
 }
 
 export function doctorRequiredOk(output) {
-  return /0 required fixes needed/i.test(output);
+  return /\b0 required fixes needed\b/i.test(output.replace(/\u001b\[[0-9;]*m/g, ""));
 }
 
 export function driverDoctorStatus(result) {
@@ -106,7 +106,7 @@ export function driverDoctorStatus(result) {
     .filter(Boolean)
     .join("\n");
   return {
-    supported: Boolean(result.error) || !/not supported|does not support(?: the)? doctor|unknown command|unrecognized command/i.test(output),
+    supported: Boolean(result.error) || !/not supported|does not support(?: the)? doctor|does not export any doctor checks|unknown command|unrecognized command/i.test(output),
     requiredOk: result.ok && doctorRequiredOk(output),
   };
 }
