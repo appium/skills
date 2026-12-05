@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, statSync, chmodSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, statSync, chmodSync, utimesSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
@@ -12,6 +12,7 @@ import { smokeServer, parseOptions, serverCommand } from "../appium/setup/script
 import { validateRepository } from "../validate-repository.mjs";
 import { commandInvocation, windowsArgument } from "../appium/setup/scripts/windows-command.mjs";
 import { windowsJobScript } from "../appium/setup/scripts/windows-job.mjs";
+import { collectWdaDiagnostics, parseWdaDiagnosticArgs, sanitizeDiagnosticText } from "../appium/troubleshooting/scripts/collect-wda-diagnostics.mjs";
 
 const fixture = fileURLToPath(new URL("fixtures/fake-appium.mjs", import.meta.url));
 const windows = process.platform === "win32";
@@ -368,4 +369,155 @@ test("repository validator detects broken links, metadata, syntax, and whitespac
   writeFileSync(path.join(dir, "tools/check.mjs"), "export const = ;\n");
   const report = validateRepository(dir);
   for (const check of ["metadata", "syntax", "whitespace"]) assert.ok(report.errors.some((item) => item.check === check), check);
+});
+
+test("WDA diagnostics helper collects sanitized Appium and DerivedData logs and probes WDA status", async (t) => {
+  const dir = temporary(t);
+  const derivedRoot = path.join(dir, "DerivedData");
+  const wdaDir = path.join(derivedRoot, "WebDriverAgent-abc123/Logs/Test");
+  mkdirSync(path.join(wdaDir, "Run.xcresult"), { recursive: true });
+  const runnerLog = path.join(wdaDir, "StandardOutputAndStandardError-WebDriverAgentRunner.txt");
+  writeFileSync(
+    runnerLog,
+    [
+      "2026-10-26 ServerURLHere->http://user:pass@127.0.0.1:8100<-ServerURLHere",
+      'Signing for "WebDriverAgentRunner" requires a development team. DEVELOPMENT_TEAM=ABC1234567',
+      "Apple Development: dev@example.com (ABC1234567) on 00008110-0011223344556677",
+    ].join("\n"),
+  );
+  const appiumLog = path.join(dir, "appium.log");
+  writeFileSync(
+    appiumLog,
+    [
+      `[XCUITest] Using DerivedData at ${path.join(derivedRoot, "WebDriverAgent-abc123")}`,
+      '[WebDriverAgent] Capabilities: {"appium:xcodeOrgId":"EXAMPLE123","appium:udid":"A1B2C3D4-E5F6-4789-ABCD-0123456789EF"}',
+      "[WD Proxy] Proxying [GET /status] to [GET http://127.0.0.1:8100/status] with no body",
+      "[WD Proxy] connect ECONNREFUSED 127.0.0.1:8100",
+      "[Xcode] xcodebuild failed with code 65",
+    ].join("\n"),
+  );
+
+  const wdaServer = http.createServer((req, res) => {
+    if (req.url === "/status") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ value: { state: "success", os: { name: "iOS" } } }));
+      return;
+    }
+    res.writeHead(404);
+    res.end("not found");
+  });
+  await new Promise((resolve) => wdaServer.listen(0, "127.0.0.1", resolve));
+  t.after(() => wdaServer.close());
+  const wdaPort = wdaServer.address().port;
+
+  const parsed = parseWdaDiagnosticArgs([
+    "--appium-log", appiumLog,
+    "--derived-data", derivedRoot,
+    "--wda-url", `http://127.0.0.1:${wdaPort}`,
+    "--max-lines", "10",
+  ]);
+  const report = await collectWdaDiagnostics(parsed);
+  assert.equal(report.summary.requiredOk, true);
+  assert.equal(report.summary.appiumLogInspected, true);
+  assert.equal(report.summary.wdaLogFilesFound, 1);
+  assert.equal(report.summary.xcresultBundlesFound, 1);
+  assert.equal(report.summary.wdaStatusHttpOk, true);
+  assert.equal(report.summary.wdaReady, true);
+  assert.equal(report.summary.wdaStatusOk, true);
+  assert.deepEqual(report.summary.failureSignals, {
+    signingError: true,
+    xcodebuildFailed: true,
+    proxyFailure: true,
+  });
+  assert.ok(report.summary.discoveredWdaUrls.includes("http://127.0.0.1:8100"));
+  const serialized = JSON.stringify(report);
+  assert.doesNotMatch(
+    serialized,
+    /ABC1234567|EXAMPLE123|00008110-0011223344556677|A1B2C3D4-E5F6-4789-ABCD-0123456789EF|user:pass|dev@example\.com/,
+  );
+  assert.equal(
+    sanitizeDiagnosticText("xcodeOrgId: ZYX9876543 udid 0123456789abcdef0123456789abcdef01234567"),
+    "xcodeOrgId=<redacted-team-id> udid <redacted-udid>",
+  );
+});
+
+test("WDA diagnostics helper selects newest log globally, preserves query in status URL, and distinguishes HTTP probe from readiness", async (t) => {
+  const dir = temporary(t);
+  const derivedRoot = path.join(dir, "DerivedData");
+  const olderDir = path.join(derivedRoot, "WebDriverAgent-older");
+  const newerDir = path.join(derivedRoot, "WebDriverAgent-newer");
+  const olderDirLog = path.join(olderDir, "Logs/Test/StandardOutputAndStandardError-WebDriverAgentRunner.txt");
+  const newerDirLog = path.join(newerDir, "Logs/Test/StandardOutputAndStandardError-WebDriverAgentRunner.txt");
+  mkdirSync(path.dirname(olderDirLog), { recursive: true });
+  mkdirSync(path.dirname(newerDirLog), { recursive: true });
+  writeFileSync(olderDirLog, "2026-10-27 ServerURLHere->http://127.0.0.1:8101<-ServerURLHere\n");
+  writeFileSync(newerDirLog, 'Signing for "WebDriverAgentRunner" requires a development team.\n');
+
+  const olderTime = new Date("2026-01-01T00:00:00Z");
+  const newerTime = new Date("2026-01-02T00:00:00Z");
+  utimesSync(newerDirLog, olderTime, olderTime);
+  utimesSync(olderDirLog, newerTime, newerTime);
+  utimesSync(olderDir, olderTime, olderTime);
+  utimesSync(newerDir, newerTime, newerTime);
+
+  const requestedUrls = [];
+  const wdaServer = http.createServer((req, res) => {
+    requestedUrls.push(req.url);
+    if (req.url === "/status?run=1&token=secret123") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ value: { ready: false } }));
+      return;
+    }
+    if (req.url === "/err/status") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ value: { error: "unknown error", message: "WDA crashed" } }));
+      return;
+    }
+    res.writeHead(404);
+    res.end("not found");
+  });
+  await new Promise((resolve) => wdaServer.listen(0, "127.0.0.1", resolve));
+  t.after(() => wdaServer.close());
+  const wdaPort = wdaServer.address().port;
+
+  const report = await collectWdaDiagnostics({
+    derivedData: derivedRoot,
+    wdaUrl: `http://127.0.0.1:${wdaPort}/?run=1&token=secret123`,
+  });
+
+  assert.equal(report.derivedData.logFiles[0], olderDirLog);
+  assert.equal(report.derivedData.failureSignals.signingError, false);
+  assert.deepEqual(report.derivedData.serverUrlsFromWdaLog, ["http://127.0.0.1:8101"]);
+
+  assert.deepEqual(requestedUrls, ["/status?run=1&token=secret123"]);
+  assert.equal(report.checks.wdaStatus.url, `http://127.0.0.1:${wdaPort}/status?run=1&token=%3Credacted%3E`);
+  assert.equal(report.checks.wdaStatus.command, `GET http://127.0.0.1:${wdaPort}/status?run=1&token=%3Credacted%3E`);
+  assert.equal(report.checks.wdaStatus.httpOk, true);
+  assert.equal(report.checks.wdaStatus.status, 200);
+  assert.equal(report.checks.wdaStatus.ready, false);
+  assert.equal(report.checks.wdaStatus.ok, false);
+  assert.equal(report.checks.wdaStatus.stdout, '{"ready":false}');
+  assert.equal(report.summary.wdaStatusHttpOk, true);
+  assert.equal(report.summary.wdaReady, false);
+  assert.equal(report.summary.wdaStatusOk, false);
+  assert.equal(report.summary.requiredOk, false);
+  assert.doesNotMatch(JSON.stringify(report), /secret123/);
+
+  const summary = summarizeReport(report);
+  assert.equal(summary.status, "blocked");
+  assert.equal(summary.summary.wdaStatusHttpOk, true);
+  assert.equal(summary.summary.wdaReady, false);
+  assert.equal(summary.summary.wdaStatusOk, false);
+
+  const invalidScheme = await collectWdaDiagnostics({ wdaUrl: "data:application/json,{\"value\":{\"ready\":true}}" });
+  assert.equal(invalidScheme.checks.wdaStatus.ok, false);
+  assert.equal(invalidScheme.checks.wdaStatus.httpOk, false);
+  assert.match(invalidScheme.checks.wdaStatus.error, /http:\/\/ or https:\/\//);
+
+  const errorPayload = await collectWdaDiagnostics({ wdaUrl: `http://127.0.0.1:${wdaPort}/err` });
+  assert.equal(errorPayload.checks.wdaStatus.httpOk, true);
+  assert.equal(errorPayload.checks.wdaStatus.ready, null);
+  assert.equal(errorPayload.checks.wdaStatus.ok, false);
+  assert.equal(errorPayload.checks.wdaStatus.stdout, "");
+  assert.match(errorPayload.checks.wdaStatus.stderr, /WDA crashed/);
 });
