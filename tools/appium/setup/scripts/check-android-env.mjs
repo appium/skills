@@ -64,10 +64,11 @@ const connectedDeviceCount = devices.ok ? parseDeviceCount(devices.stdout) : 0;
 const avdCount = avds.ok && avds.stdout
   ? avds.stdout.split(/\r?\n/).filter(Boolean).length
   : 0;
+const androidHomeExists = existingPaths([androidHome]).length > 0;
 const baseToolingOk =
   java.ok &&
   javac.ok &&
-  existingPaths([androidHome]).length > 0 &&
+  androidHomeExists &&
   (executable(paths.adb) || commandExists("adb").ok) &&
   (executable(paths.emulator) || commandExists("emulator").ok) &&
   (executable(paths.sdkmanager) || commandExists("sdkmanager").ok) &&
@@ -93,7 +94,7 @@ const report = {
   },
   paths: {
     ...paths,
-    androidHomeExists: existingPaths([androidHome]).length > 0,
+    androidHomeExists,
     adbExecutable: executable(paths.adb),
     emulatorExecutable: executable(paths.emulator),
     sdkmanagerExecutable: executable(paths.sdkmanager),
@@ -114,6 +115,9 @@ const report = {
   installed,
   summary: {
     requiredOk: baseToolingOk && targetInventoryOk && targetReady,
+    javaOk: java.ok,
+    javacOk: javac.ok,
+    androidHomeExists,
     baseToolingOk,
     targetInventoryOk,
     targetReady,

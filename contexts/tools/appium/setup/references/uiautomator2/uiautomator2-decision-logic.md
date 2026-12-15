@@ -14,7 +14,7 @@ description: "UiAutomator2 setup triggers, dependency order, optional boundaries
 - If host OS is not macOS, Linux, or Windows: stop.
 - Run `contexts/tools/appium/setup-basics.md`, then `contexts/platform/android/emulator-setup.md`, before driver-specific steps.
 - Use global npm/Appium unless the user explicitly asks for `npx appium`.
-- If Appium CLI is missing: install `appium` globally under the active Node runtime.
+- If Appium is missing, follow the selected command profile and Appium version policy. Never fall back to global Appium in local mode.
 - If the `uiautomator2` driver is not installed: install it with Appium CLI.
 - If install returns "already installed": ignore that condition and continue.
 - If doctor reports required fixes: resolve each required item, then re-run the deterministic check.
@@ -22,4 +22,4 @@ description: "UiAutomator2 setup triggers, dependency order, optional boundaries
 
 ## Deterministic Check
 
-Use `node tools/appium/setup/scripts/check-uiautomator2-env.mjs` for read-only status. Treat `summary.requiredOk` as the pass gate. If `summary.needsUnsandboxedAppiumHome` is true, rerun outside the managed sandbox before deciding the driver is missing.
+Use `node tools/appium/setup/scripts/check-uiautomator2-env.mjs --format summary --report auto` for read-only status. Treat `summary.requiredOk` as the pass gate. If `summary.needsUnsandboxedAppiumHome` is true, rerun outside the managed sandbox before deciding the driver is missing.

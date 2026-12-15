@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { reportingOptions, writeReport } from "./reporting.mjs";
+import { withSetupGuidance } from "./setup-guidance.mjs";
 const outputOptions = reportingOptions();
 import { fileURLToPath } from "node:url";
 import {
@@ -44,7 +45,8 @@ const doctor = runAppium(appiumCommand, ["driver", "doctor", "uiautomator2"], {
 
 const doctorText = `${doctor.stdout}\n${doctor.stderr}`;
 const doctorStatus = driverDoctorStatus(doctor);
-const driverOutput = `${driversText.stdout}\n${driversText.stderr}`;
+const driverVersion = parseDriverVersion(driversText.stdout, "uiautomator2") ||
+  parseDriverVersion(driversText.stderr, "uiautomator2");
 const isDriverInstalled = driversText.ok && driverInstalled(driversText.stdout, "uiautomator2");
 const homeBlocked = appiumHomeBlocked(driversJson, driversText, doctor);
 
@@ -69,10 +71,11 @@ const report = {
       appiumMajor !== null &&
       appiumMajor >= 3 &&
       isDriverInstalled &&
+      Boolean(driverVersion) &&
       doctorStatus.requiredOk,
     appiumMajorAtLeast3: appiumMajor !== null && appiumMajor >= 3,
     driverInstalled: isDriverInstalled,
-    driverVersion: parseDriverVersion(driverOutput, "uiautomator2"),
+    driverVersion,
     doctorRequiredOk: doctorStatus.requiredOk,
     optionalWarningsPresent: /optional fix possible|optional manual fixes|WARN Doctor/i.test(doctorText),
     appiumHomeAccessBlocked: homeBlocked,
@@ -83,4 +86,4 @@ const report = {
   },
 };
 
-writeReport(report, outputOptions);
+writeReport(withSetupGuidance("uiautomator2", report), outputOptions);

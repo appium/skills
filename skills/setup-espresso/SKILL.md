@@ -6,8 +6,8 @@ metadata:
   renma.title: Espresso Setup Workflow
   renma.owner: appium
   renma.tags: '["setup","espresso","android"]'
-  renma.requires-context: '["contexts/platform/android/profile.md","contexts/tools/appium/setup-basics.md","contexts/platform/android/emulator-setup.md","contexts/tools/appium/setup/references/espresso/espresso-decision-logic.md","contexts/tools/appium/setup/references/espresso/espresso-driver-install.md","contexts/tools/appium/setup/references/espresso/espresso-doctor-validation.md","contexts/tools/appium/setup/references/espresso/espresso-smoke-status.md"]'
-  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/platform/linux/profile.md","contexts/platform/macos/profile.md","contexts/platform/windows/profile.md","contexts/tools/appium/setup/examples/espresso.md","contexts/tools/appium/capabilities.md","contexts/tools/ffmpeg/setup.md","contexts/platform/android/bundletool.md"]'
+  renma.requires-context: '["contexts/platform/android/profile.md","contexts/tools/appium/setup-basics.md","contexts/platform/android/emulator-setup.md"]'
+  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/platform/linux/profile.md","contexts/platform/macos/profile.md","contexts/platform/windows/profile.md","contexts/tools/appium/setup/examples/espresso.md","contexts/tools/appium/capabilities.md","contexts/tools/ffmpeg/setup.md","contexts/platform/android/bundletool.md","contexts/tools/appium/setup/references/espresso/espresso-decision-logic.md","contexts/tools/appium/setup/references/espresso/espresso-driver-install.md","contexts/tools/appium/setup/references/espresso/espresso-doctor-validation.md","contexts/tools/appium/setup/references/server-smoke.md"]'
   renma.security-profile: appium-local-workflows
 ---
 
@@ -30,25 +30,16 @@ and optional dependency requests.
 
 ## Workflow
 
-1. Load the global command profile by default or the local profile only when
-   explicitly requested.
-2. Load the Android profile, shared Appium setup basics, and Android emulator
-   setup Context.
-3. Load the Espresso decision, installation, doctor, and smoke references in
-   that order.
-4. Run `node tools/appium/setup/scripts/check-espresso-env.mjs --format summary --report auto`; add
-   `--appium-mode local` only for explicitly requested local mode. Require
-   top-level `summary.requiredOk: true`.
-   Apply required fixes in technical dependency order and rerun affected checks.
-   If the gate remains unresolved, report `blocked` with evidence and the next
-   action. Load the matching example only when needed.
-5. Verify the direct doctor output reports `0 required fixes needed` using
-   `appium driver doctor espresso`, or
-   `npx --no-install appium driver doctor espresso` in local mode.
-6. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver espresso --report auto`;
-   add `--appium-mode local` only in local mode. Require
-   `summary.requiredOk: true` for server readiness, driver evidence, and
-   cleanup. The smoke reference documents target-specific options.
+1. Load the selected command profile (global by default) and setup basics.
+   Also load the Android profile and emulator setup.
+   For explicit local mode, add `--appium-mode local` to both helpers.
+2. Run `node tools/appium/setup/scripts/check-espresso-env.mjs --format summary --report auto`.
+   If blocked, use the report's `nextActions` and `recheck` as described in
+   setup basics. Read the driver decision logic before changes.
+3. Require `summary.requiredOk: true` and reuse successful `doctorEvidence`.
+4. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver espresso --report auto`.
+   Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
+   Read the shared server smoke reference only if this check fails.
 
 ## Espresso setup safety and approval constraints
 

@@ -15,7 +15,7 @@ Install and validate FFmpeg in a cross-platform way so Appium and other workflow
 ## Validation Command
 
 ```bash
-node tools/appium/setup/scripts/check-ffmpeg-env.mjs
+node tools/appium/setup/scripts/check-ffmpeg-env.mjs --format summary --report auto
 ```
 
 Use `summary.requiredOk: true` as the read-only setup gate after the user explicitly requests FFmpeg capability.

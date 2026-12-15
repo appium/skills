@@ -46,7 +46,7 @@ If the driver already exists, continue to verification.
 ## Verify Driver
 
 ```bash
-node tools/appium/setup/scripts/check-uiautomator2-env.mjs
+node tools/appium/setup/scripts/check-uiautomator2-env.mjs --format summary --report auto
 ```
 
 Driver setup is valid when `summary.driverInstalled` is true and `summary.driverVersion` is populated. If `summary.needsUnsandboxedAppiumHome` is true, rerun outside the managed sandbox or use `appium driver list --installed`.

@@ -6,8 +6,8 @@ metadata:
   renma.title: Chromium Setup Workflow
   renma.owner: appium
   renma.tags: '["setup","chromium","desktop-browser"]'
-  renma.requires-context: '["contexts/tools/appium/setup/profiles/chromium.md","contexts/tools/appium/setup-basics.md","contexts/browser/chromium/prereqs.md","contexts/tools/appium/setup/references/chromium/chromium-decision-logic.md","contexts/tools/appium/setup/references/chromium/chromium-driver-validation.md","contexts/tools/appium/setup/references/chromium/chromium-smoke-status.md"]'
-  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/platform/linux/profile.md","contexts/platform/macos/profile.md","contexts/platform/windows/profile.md","contexts/tools/appium/setup/examples/chromium.md","contexts/tools/appium/capabilities.md"]'
+  renma.requires-context: '["contexts/tools/appium/setup/profiles/chromium.md","contexts/tools/appium/setup-basics.md","contexts/browser/chromium/prereqs.md","contexts/tools/appium/setup/references/chromium/chromium-decision-logic.md","contexts/tools/appium/setup/references/server-smoke.md"]'
+  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/platform/linux/profile.md","contexts/platform/macos/profile.md","contexts/platform/windows/profile.md","contexts/tools/appium/setup/examples/chromium.md","contexts/tools/appium/capabilities.md","contexts/tools/appium/setup/references/chromium/chromium-driver-validation.md"]'
   renma.security-profile: appium-local-workflows
 ---
 
@@ -27,25 +27,19 @@ a session-time browser-driver download is authorized.
 
 ## Workflow
 
-1. Load the global command profile by default or the local profile only when
-   explicitly requested.
-2. Load the Chromium profile, shared Appium setup basics, browser prerequisites,
-   and Chromium decision, driver-validation, and smoke references.
-3. Run `node tools/appium/setup/scripts/check-chromium-env.mjs --format summary --report auto`; add
-   `--appium-mode local` only for explicitly requested local mode. Require
-   top-level `summary.requiredOk: true`.
-   Apply required fixes in technical dependency order and rerun affected checks.
-   If the gate remains unresolved, report `blocked` with evidence and the next
-   action. Load the matching example only when needed.
-4. Verify `appium driver doctor chromium` reports
-   `0 required fixes needed`, or record `not-supported` and require the
-   install, list, browser, and smoke gates instead. Use
-   `npx --no-install appium ...` for the direct check in local mode.
-5. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver chromium --report auto`;
-   add `--appium-mode local` only in local mode. Require
-   `summary.requiredOk: true` for server readiness, driver evidence, and
-   cleanup. The smoke reference documents target-specific options.
-   This also requires a browser session to be created and deleted successfully.
+1. Load the selected command profile (global by default) and setup basics.
+   Also load the Chromium profile, browser prerequisites, and decision logic.
+   For explicit local mode, add `--appium-mode local` to both helpers.
+2. Run `node tools/appium/setup/scripts/check-chromium-env.mjs --format summary --report auto`.
+   If blocked, use the report's `nextActions` and `recheck` as described in
+   setup basics.
+3. Require `summary.requiredOk: true`. Reuse `doctorEvidence` when supported.
+   If `summary.doctorSupported: false`, record `not-supported` and retain
+   the installation, listing, browser, and smoke checks.
+4. Read the Chromium options in the shared server smoke reference before
+   starting the session. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver chromium --report auto`.
+   Require both `summary.requiredOk` and `summary.sessionRequiredOk` for
+   server cleanup and successful browser session creation and deletion.
 
 ## Chromium setup safety and approval constraints
 

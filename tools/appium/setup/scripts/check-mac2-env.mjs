@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { reportingOptions, writeReport } from "./reporting.mjs";
+import { withSetupGuidance } from "./setup-guidance.mjs";
 const outputOptions = reportingOptions();
 
 import {
@@ -49,4 +50,4 @@ const report = {
   },
 };
 
-writeReport(report, outputOptions);
+writeReport(withSetupGuidance("mac2", report), outputOptions);

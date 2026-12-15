@@ -14,7 +14,7 @@ description: "Validate npm availability, registry connectivity, and Windows Powe
 Run:
 
 ```bash
-node tools/appium/setup/scripts/check-node-env.mjs
+node tools/appium/setup/scripts/check-node-env.mjs --format summary --report auto
 ```
 
 The check captures `npm -v`, `npm config get registry`, and `npm ping`.

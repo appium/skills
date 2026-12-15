@@ -6,8 +6,8 @@ metadata:
   renma.title: Safari Setup Workflow
   renma.owner: appium
   renma.tags: '["setup","safari","macos"]'
-  renma.requires-context: '["contexts/platform/macos/profile.md","contexts/tools/appium/setup/profiles/safari.md","contexts/tools/appium/setup-basics.md","contexts/browser/safari/prereqs.md","contexts/tools/appium/setup/references/safari/safari-decision-logic.md","contexts/tools/appium/setup/references/safari/safari-driver-install.md","contexts/tools/appium/setup/references/safari/safari-smoke-status.md"]'
-  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/tools/appium/setup/examples/safari.md","contexts/tools/appium/capabilities.md"]'
+  renma.requires-context: '["contexts/platform/macos/profile.md","contexts/tools/appium/setup/profiles/safari.md","contexts/tools/appium/setup-basics.md","contexts/browser/safari/prereqs.md"]'
+  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/tools/appium/setup/examples/safari.md","contexts/tools/appium/capabilities.md","contexts/tools/appium/setup/references/safari/safari-decision-logic.md","contexts/tools/appium/setup/references/safari/safari-driver-install.md","contexts/tools/appium/setup/references/server-smoke.md"]'
   renma.security-profile: appium-local-workflows
 ---
 
@@ -26,24 +26,18 @@ and permissions for authorization changes.
 
 ## Workflow
 
-1. Load the global command profile by default or the local profile only when
-   explicitly requested.
-2. Load the macOS and Safari profiles, shared Appium setup basics, Safari
-   prerequisites, and Safari decision, installation, and smoke references.
-3. Run `node tools/appium/setup/scripts/check-safari-env.mjs --format summary --report auto`; add
-   `--appium-mode local` only for explicitly requested local mode. Require
-   top-level `summary.requiredOk: true`.
-   Apply required fixes in technical dependency order and rerun affected checks.
-   If the gate remains unresolved, report `blocked` with evidence and the next
-   action. Load the matching example only when needed.
-4. Verify `appium driver doctor safari` reports `0 required fixes needed`, or
-   record `not-supported` and require the install, list, Safari, and smoke
-   gates instead. Use `npx --no-install appium ...` for the direct check in
-   local mode.
-5. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver safari --report auto`;
-   add `--appium-mode local` only in local mode. Require
-   `summary.requiredOk: true` for server readiness, driver evidence, and
-   cleanup. The smoke reference documents target-specific options.
+1. Load the selected command profile (global by default) and setup basics.
+   Also load the macOS and Safari profiles and Safari prerequisites.
+   For explicit local mode, add `--appium-mode local` to both helpers.
+2. Run `node tools/appium/setup/scripts/check-safari-env.mjs --format summary --report auto`.
+   If blocked, use the report's `nextActions` and `recheck` as described in
+   setup basics. Read the driver decision logic before changes.
+3. Require `summary.requiredOk: true`. Reuse `doctorEvidence` when supported.
+   If `summary.doctorSupported: false`, record `not-supported` and retain
+   the installation, listing, browser, and smoke checks.
+4. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver safari --report auto`.
+   Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
+   Read the shared server smoke reference only if this check fails.
 
 ## Safari setup safety and approval constraints
 

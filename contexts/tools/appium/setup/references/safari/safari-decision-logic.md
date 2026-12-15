@@ -13,6 +13,6 @@ description: "macOS-only Safari Appium setup gates and authorization boundaries"
 
 - If host OS is not macOS: stop.
 - If Node.js or npm needs repair: run `contexts/tools/appium/setup-basics.md`.
-- If Appium CLI is missing or Appium major version is `< 3`: install or upgrade global Appium.
+- If Appium is missing or below version 3, follow the selected command profile and Appium version policy.
 - Validate Safari browser prerequisites with `contexts/browser/safari/prereqs.md`.
 - If the `safari` Appium driver is missing: install it with Appium CLI.
