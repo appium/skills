@@ -31,11 +31,11 @@ a session-time browser-driver download is authorized.
    Also load the Chromium profile, browser prerequisites, and decision logic.
    For explicit local mode, add `--appium-mode local` to both helpers.
 2. Run `node tools/appium/setup/scripts/check-chromium-env.mjs --format summary --report auto`.
-   If blocked, use the report's `nextActions` and `recheck` as described in
-   setup basics.
-3. Require `summary.requiredOk: true`. Reuse `doctorEvidence` when supported.
-   If `summary.doctorSupported: false`, record `not-supported` and retain
-   the installation, listing, browser, and smoke checks.
+   If blocked, follow the driver environment guidance in setup basics.
+3. Verify the selected Chromium browser is available and `summary.requiredOk`
+   is true.
+   Reuse `doctorEvidence` when supported. Otherwise record `not-supported`
+   only for `summary.doctorSupported: false` and retain all other checks.
 4. Read the Chromium options in the shared server smoke reference before
    starting the session. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver chromium --report auto`.
    Require both `summary.requiredOk` and `summary.sessionRequiredOk` for

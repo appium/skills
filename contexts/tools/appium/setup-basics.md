@@ -46,8 +46,9 @@ Load only the references needed for failed or unresolved checks:
   `0 required fixes needed` line. Run doctor directly in the selected mode
   only for missing or invalidated evidence.
 - On failure, `nextActions` identifies the first blocker by `id`, explains the
-  `reason`, and names the relevant `context`. Check that evidence before making
-  changes. A failed driver listing cannot establish that a driver is missing.
+  `reason`, and names the relevant `context`. Check the evidence and read the driver
+  decision logic before making changes. A failed listing cannot establish
+  that a driver is missing.
   Read only the relevant section. Use installation steps only for a confirmed
   install or upgrade. Load the matching example only if needed.
 - After an authorized fix, use `recheck` to identify affected checks. Refresh

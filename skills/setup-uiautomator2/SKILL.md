@@ -34,9 +34,9 @@ and optional dependency requests.
    Also load the Android profile and emulator setup.
    For explicit local mode, add `--appium-mode local` to both helpers.
 2. Run `node tools/appium/setup/scripts/check-uiautomator2-env.mjs --format summary --report auto`.
-   If blocked, use the report's `nextActions` and `recheck` as described in
-   setup basics. Read the driver decision logic before changes.
-3. Require `summary.requiredOk: true` and reuse successful `doctorEvidence`.
+   If blocked, follow the driver environment guidance in setup basics.
+3. Verify `summary.requiredOk` is true and `summary.driverVersion` identifies
+   the installed UiAutomator2 driver. Reuse successful `doctorEvidence`.
 4. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver uiautomator2 --report auto`.
    Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
    Read the shared server smoke reference only if this check fails.

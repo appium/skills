@@ -30,11 +30,10 @@ and permissions for authorization changes.
    Also load the macOS and Safari profiles and Safari prerequisites.
    For explicit local mode, add `--appium-mode local` to both helpers.
 2. Run `node tools/appium/setup/scripts/check-safari-env.mjs --format summary --report auto`.
-   If blocked, use the report's `nextActions` and `recheck` as described in
-   setup basics. Read the driver decision logic before changes.
-3. Require `summary.requiredOk: true`. Reuse `doctorEvidence` when supported.
-   If `summary.doctorSupported: false`, record `not-supported` and retain
-   the installation, listing, browser, and smoke checks.
+   If blocked, follow the driver environment guidance in setup basics.
+3. Verify `safaridriver --version` succeeded and `summary.requiredOk` is true.
+   Reuse `doctorEvidence` when supported. Otherwise record `not-supported`
+   only for `summary.doctorSupported: false` and retain all other checks.
 4. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver safari --report auto`.
    Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
    Read the shared server smoke reference only if this check fails.

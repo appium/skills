@@ -31,11 +31,11 @@ for browser or package-manager changes.
    Also load the Gecko profile and Firefox prerequisites.
    For explicit local mode, add `--appium-mode local` to both helpers.
 2. Run `node tools/appium/setup/scripts/check-gecko-env.mjs --format summary --report auto`.
-   If blocked, use the report's `nextActions` and `recheck` as described in
-   setup basics. Read the driver decision logic before changes.
-3. Require `summary.requiredOk: true`. Reuse `doctorEvidence` when supported.
-   If `summary.doctorSupported: false`, record `not-supported` and retain
-   the installation, listing, browser, and smoke checks.
+   If blocked, follow the driver environment guidance in setup basics.
+3. Verify the detected Firefox executable matches the requested channel and
+   `summary.requiredOk` is true.
+   Reuse `doctorEvidence` when supported. Otherwise record `not-supported`
+   only for `summary.doctorSupported: false` and retain all other checks.
 4. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver gecko --report auto`.
    Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
    Read the shared server smoke reference only if this check fails.

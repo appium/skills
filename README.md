@@ -45,3 +45,17 @@ Dedicated troubleshooting routes for Chromium, Gecko, Safari, and Mac2 are desir
 - See [AGENTS.md](AGENTS.md) for repository-level execution rules and skill entrypoint guidance.
 - Use the selected `SKILL.md` and its routed `contexts/` assets for target-specific step order.
 - Renma metadata and `renma.config.json` are retained for optional maintainer analysis; Renma is not required to run or complete any repository skill.
+
+## Optional maintainer checks
+
+Use Node.js 22.17 or later to run the pinned Renma version from this repository.
+
+```sh
+npm ci --ignore-scripts
+npm run check:renma
+```
+
+This runs a strict scan using `renma.config.json`, then checks that setup
+guidance for simulated failures points to required or optional contexts
+reachable from each driver Skill. The check includes transitive references
+such as Android setup's Java instructions. It does not run Appium or contact devices.
