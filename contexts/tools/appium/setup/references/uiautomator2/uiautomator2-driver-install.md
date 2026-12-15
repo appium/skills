@@ -3,7 +3,7 @@ security_profile: appium-local-workflows
 owner: appium
 id: appium.setup.references.uiautomator2.uiautomator2-driver-install
 name: "uiautomator2-driver-install"
-description: "Install and verify the Appium UiAutomator2 driver in global command mode"
+description: "Install and verify the Appium UiAutomator2 driver in the selected command mode"
 
 ---
 
@@ -11,31 +11,8 @@ description: "Install and verify the Appium UiAutomator2 driver in global comman
 
 ## Install Driver
 
-Use global Appium mode unless the user explicitly asks for local `npx` mode:
-
-When Appium is missing or needs a required upgrade, resolve `APPIUM_VERSION`
-using Appium Version Selection in `contexts/tools/appium/setup-basics.md`.
-Skip installs for compatible Appium and already installed drivers; apply the
-selected command profile to the commands below.
-
-Only when Appium installation is required:
-
-Bash:
-
-```bash
-: "${APPIUM_VERSION:?Resolve exact APPIUM_VERSION using Appium Setup Basics}"
-npm install -g "appium@$APPIUM_VERSION"
-```
-
-PowerShell (set `$env:APPIUM_VERSION` to the resolved exact version):
-
-```powershell
-if ([string]::IsNullOrWhiteSpace($env:APPIUM_VERSION)) { throw "Resolve exact APPIUM_VERSION using Appium Setup Basics" }
-npm.cmd install -g "appium@$env:APPIUM_VERSION"
-if ($LASTEXITCODE -ne 0) { throw "Appium installation failed" }
-```
-
-Only when the driver is missing:
+For server installation or upgrade, follow `contexts/tools/appium/setup/references/appium-install.md`.
+Use the selected profile to install only a missing driver.
 
 ```bash
 appium driver install uiautomator2

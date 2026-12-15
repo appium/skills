@@ -5,6 +5,7 @@ id: appium.setup.basics
 status: stable
 source: contexts/tools/appium/setup-basics.md
 optional_context:
+  - contexts/tools/appium/setup/references/appium-install.md
   - contexts/tools/appium/setup/references/node/node-decision-logic.md
   - contexts/tools/appium/setup/references/node/node-version-manager-setup.md
   - contexts/tools/appium/setup/references/node/node-npm-health.md
@@ -49,8 +50,9 @@ Load only the references needed for failed or unresolved checks:
   `reason`, and names the relevant `context`. Check the evidence and read the driver
   decision logic before making changes. A failed listing cannot establish
   that a driver is missing.
-  Read only the relevant section. Use installation steps only for a confirmed
-  install or upgrade. Load the matching example only if needed.
+  For a confirmed server install or upgrade, read
+  `contexts/tools/appium/setup/references/appium-install.md` after version
+  selection. Load the matching example only if needed.
 - After an authorized fix, use `recheck` to identify affected checks. Refresh
   them and any other invalidated evidence through the driver helper before
   smoke. Run separate commands only for evidence the helper cannot provide.

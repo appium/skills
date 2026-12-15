@@ -1,9 +1,10 @@
-// Maintainer-only check. Exercise the helper's generated paths against Renma's
+// Maintainer-only check. Check generated setup and WDA paths against Renma's
 // transitive composition, including the references owned by Android setup.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { wdaGuidance } from "./appium/troubleshooting/scripts/collect-wda-diagnostics.mjs";
 import { withSetupGuidance } from "./appium/setup/scripts/setup-guidance.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -27,7 +28,9 @@ function* blockers(driver) {
     yield { android: failed };
   }
   if (["espresso", "uiautomator2"].includes(driver)) {
-    for (const field of ["javaOk", "androidHomeExists", "sdkInventoryOk", "deviceInventoryOk", "targetReady"]) {
+    const fields = ["javaOk", "androidHomeExists", "sdkInventoryOk", "deviceInventoryOk"];
+    if (driver === "uiautomator2") fields.push("targetReady");
+    for (const field of fields) {
       const summary = { requiredOk: false, [field]: false };
       yield driver === "espresso" ? { android: {}, summary } : { android: { ok: true, summary } };
     }
@@ -38,19 +41,34 @@ function* blockers(driver) {
   if (browser) yield { summary: { [browser]: false } };
 }
 
+function* guidanceCases(skill) {
+  if (skill === "appium-troubleshooting") {
+    yield wdaGuidance({ inputsOk: false });
+    for (const httpOk of [true, false]) {
+      yield wdaGuidance({ inputsOk: true, wdaStatusOk: false, wdaStatusHttpOk: httpOk });
+    }
+    for (const signal of ["signingError", "xcodebuildFailed", "proxyFailure"]) {
+      yield wdaGuidance({ inputsOk: true, failureSignals: { [signal]: true } });
+    }
+    return;
+  }
+  const driver = skill.slice("setup-".length);
+  for (const report of blockers(driver)) {
+    yield withSetupGuidance(driver, { summary: {}, ...report });
+  }
+}
+
 const skills = readdirSync(new URL("skills/", root)).filter((name) => name.startsWith("setup-"));
 assert.ok(skills.length, "No driver setup skills found");
-for (const skill of skills) {
+for (const skill of [...skills, "appium-troubleshooting"]) {
   const args = ["graph", ".", "--view", "composition", "--focus", `skills/${skill}/SKILL.md`, "--json"];
   const { composition } = JSON.parse(execFileSync(process.execPath, [cli, ...args], { cwd: root, encoding: "utf8" }));
   assert.ok(composition.requiredComplete && composition.optionalComplete && composition.cycleFree,
     `${skill} has incomplete or cyclic context declarations`);
   const declared = new Set([...composition.requiredAssets, ...composition.optionalAssets]
     .filter((asset) => asset.kind === "context").map((asset) => asset.sourcePath));
-  const driver = skill.slice("setup-".length);
   const used = new Set();
-  for (const report of blockers(driver)) {
-    const { nextActions } = withSetupGuidance(driver, { summary: {}, ...report });
+  for (const { nextActions } of guidanceCases(skill)) {
     assert.ok(nextActions.length, `${skill} returned no guidance for a blocker`);
     for (const { id, context } of nextActions) {
       assert.ok(declared.has(context), `${skill} / ${id} returned undeclared context ${context}`);

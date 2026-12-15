@@ -1,3 +1,5 @@
+import { guidance } from "./reporting.mjs";
+
 // Route the first unmet prerequisite. A dependent check (e.g. doctor without
 // an installed driver) may recover once that prerequisite is fixed.
 const setup = "contexts/tools/appium/setup";
@@ -11,10 +13,6 @@ const driverReferences = {
   uiautomator2: "driver-install",
   xcuitest: "driver-doctor",
 };
-
-function guidance(id, reason, context, ...recheck) {
-  return { nextActions: [{ id, reason, context }], recheck };
-}
 
 function androidGuidance(checks) {
   if (checks.javaOk === false || checks.javacOk === false) {
@@ -40,7 +38,7 @@ function androidGuidance(checks) {
 }
 
 function nextStep(driver, { summary, appium, android: androidReport, xcode }) {
-  if (summary.requiredOk) return { nextActions: [], recheck: [] };
+  if (summary.requiredOk) return guidance();
 
   const reference = `${setup}/references/${driver}/${driver}`;
   const driverContext = `${reference}-${driverReferences[driver]}.md`;

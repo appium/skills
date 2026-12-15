@@ -18,6 +18,7 @@ import {
   parseAppiumWdaLog,
   parseWdaDiagnosticArgs,
   sanitizeDiagnosticText,
+  wdaGuidance,
 } from "../appium/troubleshooting/scripts/collect-wda-diagnostics.mjs";
 
 const fixture = fileURLToPath(new URL("fixtures/fake-appium.mjs", import.meta.url));
@@ -484,6 +485,45 @@ test("repository validator detects broken links, metadata, syntax, and whitespac
   for (const check of ["metadata", "syntax", "whitespace"]) assert.ok(report.errors.some((item) => item.check === check), check);
 });
 
+test("WDA CLI keeps excerpts in the private report and separates collection from diagnosis", (t) => {
+  const dir = temporary(t);
+  const log = path.join(dir, "appium.log");
+  const output = path.join(dir, "diagnostics.json");
+  writeFileSync(log, "[WebDriverAgent] xcodebuild failed with code 65 Authorization: Bearer private-value");
+  const cli = fileURLToPath(new URL("../appium/troubleshooting/scripts/collect-wda-diagnostics.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [cli, "--appium-log", log, "--derived-data", dir,
+    "--format", "summary", "--report", output], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const compact = JSON.parse(result.stdout);
+  assert.equal(compact.status, "passed");
+  assert.equal(compact.nextActions[0].id, "check-wda-build");
+  assert.deepEqual(compact.recheck, ["wda-build"]);
+  assert.doesNotMatch(result.stdout, /matchedLines|latestLogExcerpt|private-value/);
+  const full = JSON.parse(readFileSync(output, "utf8"));
+  assert.deepEqual(full.nextActions, compact.nextActions);
+  assert.match(full.appiumLog.matchedLines[0], /Bearer <redacted>/);
+  assert.doesNotMatch(JSON.stringify(full), /private-value/);
+  const bad = spawnSync(process.execPath, [cli, "--wda-url", "invalid", "--format", "summary"], { encoding: "utf8" });
+  assert.equal(bad.status, 1, bad.stderr);
+  const blocked = JSON.parse(bad.stdout);
+  assert.equal(blocked.checks.wdaStatus.ok, false);
+  assert.equal(blocked.nextActions[0].id, "check-wda-endpoint");
+  assert.equal(blocked.status, "blocked");
+});
+
+test("WDA guidance prioritizes missing inputs and live failures over stale signals", () => {
+  const failureSignals = { proxyFailure: true };
+  const state = { inputsOk: false, wdaStatusOk: false, wdaStatusHttpOk: false, failureSignals };
+  assert.equal(wdaGuidance(state).nextActions[0].id, "check-wda-inputs");
+  state.inputsOk = true;
+  assert.equal(wdaGuidance(state).nextActions[0].id, "check-wda-endpoint");
+  state.wdaStatusHttpOk = true;
+  assert.equal(wdaGuidance(state).nextActions[0].id, "check-wda-readiness");
+  state.wdaStatusOk = true;
+  assert.equal(wdaGuidance(state).nextActions[0].id, "check-wda-proxy");
+  assert.deepEqual(wdaGuidance({ inputsOk: true, failureSignals: {} }), { nextActions: [], recheck: [] });
+});
+
 test("WDA diagnostics helper collects sanitized Appium and DerivedData logs and probes WDA status", async (t) => {
   const dir = temporary(t);
   const derivedRoot = path.join(dir, "DerivedData");
@@ -531,6 +571,7 @@ test("WDA diagnostics helper collects sanitized Appium and DerivedData logs and 
   ]);
   const report = await collectWdaDiagnostics(parsed);
   assert.equal(report.summary.requiredOk, true);
+  assert.equal(report.nextActions[0].id, "check-wda-signing");
   assert.equal(report.summary.appiumLogInspected, true);
   assert.equal(report.summary.wdaLogFilesFound, 1);
   assert.equal(report.summary.xcresultBundlesFound, 1);
@@ -628,6 +669,8 @@ test("WDA diagnostics helper selects newest log globally, preserves query in sta
   assert.match(invalidScheme.checks.wdaStatus.error, /http:\/\/ or https:\/\//);
 
   const errorPayload = await collectWdaDiagnostics({ wdaUrl: `http://127.0.0.1:${wdaPort}/err` });
+  assert.deepEqual(errorPayload.derivedData.inspectedRoots, []);
+  assert.equal(errorPayload.nextActions[0].id, "check-wda-readiness");
   assert.equal(errorPayload.checks.wdaStatus.httpOk, true);
   assert.equal(errorPayload.checks.wdaStatus.ready, null);
   assert.equal(errorPayload.checks.wdaStatus.ok, false);

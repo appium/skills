@@ -2,6 +2,8 @@
 security_profile: appium-local-workflows
 owner: appium
 id: appium.troubleshooting.references.uiautomator2-locators
+optional_context:
+  - contexts/tools/appium/troubleshooting/references/android-webview.md
 
 ---
 
@@ -21,20 +23,14 @@ Use the driver docs for the full strategy list and performance tradeoffs. Keep t
 - If the target node is absent from the current page-source snapshot, this is usually an app-state, accessibility, or context problem rather than locator syntax.
 
 ## Hybrid App Checks
-- If the element is inside a WebView, confirm the failing lookup is happening in a `WEBVIEW_*` context rather than `NATIVE_APP`.
-- If the failure started after a Chrome or Android System WebView update, confirm the WebView/browser version before changing Chromedriver settings.
-- Use the UiAutomator2 driver's Chromedriver compatibility guidance before community fallback. Prefer `appium:chromedriverExecutable`, `appium:chromedriverExecutableDir`, or automatic Chromedriver discovery over ad hoc workarounds.
-- If the node exists only in the WebView DOM and not in native page source, switch context first and re-run the same single lookup before changing selectors.
-
-## Hybrid App Checks With Commands
-```bash
-adb shell dumpsys package com.android.chrome | grep versionName
-adb shell dumpsys package com.google.android.webview | grep versionName
-adb shell dumpsys package com.android.webview | grep versionName
-```
-- Capture the current context list from the failing client run and confirm the target lookup is using the expected `WEBVIEW_*` context.
-- Capture one source snapshot from `NATIVE_APP` and one from the target `WEBVIEW_*` context on the same screen. If the element appears only in the WebView DOM, switch context before changing selectors.
-- If Chromedriver is the likely mismatch, prefer updating `appium:chromedriverExecutable`, `appium:chromedriverExecutableDir`, or the Chromedriver mapping instead of rewriting the locator first.
+- Before changing a selector, compare `NATIVE_APP` and `WEBVIEW_*` source
+  snapshots from the same screen. If the node exists only in the DOM, switch
+  to the matching WebView and repeat the lookup.
+- After Chrome or Android System WebView updates, check package versions using
+  `contexts/tools/appium/troubleshooting/references/android-webview.md`.
+- Use UiAutomator2's Chromedriver compatibility guidance before community
+  fallback. Check `appium:chromedriverExecutable`, `appium:chromedriverExecutableDir`,
+  mapping, or automatic discovery if the driver version is incompatible.
 
 ## Validation
 - Re-run the smallest failing lookup.

@@ -55,7 +55,7 @@ npm ci --ignore-scripts
 npm run check:renma
 ```
 
-This runs a strict scan using `renma.config.json`, then checks that setup
-guidance for simulated failures points to required or optional contexts
-reachable from each driver Skill. The check includes transitive references
+This runs a strict scan using `renma.config.json`, then checks that setup and
+WDA diagnostic guidance for simulated failures points to required or optional
+contexts reachable from the corresponding Skill. The check includes transitive references
 such as Android setup's Java instructions. It does not run Appium or contact devices.
