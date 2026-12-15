@@ -6,8 +6,8 @@ metadata:
   renma.title: Mac2 Setup Workflow
   renma.owner: appium
   renma.tags: '["setup","mac2","macos"]'
-  renma.requires-context: '["contexts/platform/macos/profile.md","contexts/tools/appium/setup/profiles/mac2.md","contexts/tools/appium/setup-basics.md","contexts/platform/macos/xcode-command-line-tools.md","contexts/tools/appium/setup/references/mac2/mac2-decision-logic.md","contexts/tools/appium/setup/references/mac2/mac2-driver-doctor.md","contexts/tools/appium/setup/references/mac2/mac2-smoke-status.md"]'
-  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/tools/appium/setup/examples/mac2.md","contexts/tools/appium/capabilities.md"]'
+  renma.requires-context: '["contexts/platform/macos/profile.md","contexts/tools/appium/setup/profiles/mac2.md","contexts/tools/appium/setup-basics.md","contexts/platform/macos/xcode-command-line-tools.md"]'
+  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/tools/appium/setup/examples/mac2.md","contexts/tools/appium/capabilities.md","contexts/tools/appium/setup/references/mac2/mac2-decision-logic.md","contexts/tools/appium/setup/references/mac2/mac2-driver-doctor.md","contexts/tools/appium/setup/references/server-smoke.md"]'
   renma.security-profile: appium-local-workflows
 ---
 
@@ -26,23 +26,16 @@ required privacy authorization state.
 
 ## Workflow
 
-1. Load the global command profile by default or the local profile only when
-   explicitly requested.
-2. Load the macOS and Mac2 profiles, shared Appium setup basics, Xcode
-   command-line-tools Context, and Mac2 decision, doctor, and smoke references.
-3. Run `node tools/appium/setup/scripts/check-mac2-env.mjs --format summary --report auto`; add
-   `--appium-mode local` only for explicitly requested local mode. Require
-   top-level `summary.requiredOk: true`.
-   Apply required fixes in technical dependency order and rerun affected checks.
-   If the gate remains unresolved, report `blocked` with evidence and the next
-   action. Load the matching example only when needed.
-4. Verify the direct doctor output reports `0 required fixes needed` using
-   `appium driver doctor mac2`, or
-   `npx --no-install appium driver doctor mac2` in local mode.
-5. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver mac2 --report auto`;
-   add `--appium-mode local` only in local mode. Require
-   `summary.requiredOk: true` for server readiness, driver evidence, and
-   cleanup. The smoke reference documents target-specific options.
+1. Load the selected command profile (global by default) and setup basics.
+   Also load the macOS and Mac2 profiles and Xcode command-line tools.
+   For explicit local mode, add `--appium-mode local` to both helpers.
+2. Run `node tools/appium/setup/scripts/check-mac2-env.mjs --format summary --report auto`.
+   If blocked, follow the driver environment guidance in setup basics.
+3. Verify `summary.requiredOk` is true and Xcode license and first-launch
+   checks passed. Reuse successful `doctorEvidence`.
+4. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver mac2 --report auto`.
+   Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
+   Read the shared server smoke reference only if this check fails.
 
 ## Mac2 setup safety and approval constraints
 

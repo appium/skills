@@ -44,7 +44,7 @@ $env:ANDROID_HOME = [Environment]::GetEnvironmentVariable('ANDROID_HOME', 'User'
 $env:PATH = "$androidPaths;$env:PATH"
 ```
 
-After configuration, run `node tools/appium/setup/scripts/check-android-env.mjs` and verify `paths.missingRecommendedPathEntries` is empty or explain which shell startup file still needs the entries.
+After configuration, run `node tools/appium/setup/scripts/check-android-env.mjs --format summary --report auto` and verify `paths.missingRecommendedPathEntries` is empty or explain which shell startup file still needs the entries.
 
 ## Accept Licenses And Install Packages
 

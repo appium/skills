@@ -6,8 +6,8 @@ metadata:
   renma.title: Gecko Setup Workflow
   renma.owner: appium
   renma.tags: '["setup","gecko","firefox","desktop-browser"]'
-  renma.requires-context: '["contexts/tools/appium/setup/profiles/gecko.md","contexts/tools/appium/setup-basics.md","contexts/browser/firefox/prereqs.md","contexts/tools/appium/setup/references/gecko/gecko-decision-logic.md","contexts/tools/appium/setup/references/gecko/gecko-driver-validation.md","contexts/tools/appium/setup/references/gecko/gecko-smoke-status.md"]'
-  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/platform/linux/profile.md","contexts/platform/macos/profile.md","contexts/platform/windows/profile.md","contexts/tools/appium/setup/examples/gecko.md","contexts/tools/appium/capabilities.md"]'
+  renma.requires-context: '["contexts/tools/appium/setup/profiles/gecko.md","contexts/tools/appium/setup-basics.md","contexts/browser/firefox/prereqs.md"]'
+  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/platform/linux/profile.md","contexts/platform/macos/profile.md","contexts/platform/windows/profile.md","contexts/tools/appium/setup/examples/gecko.md","contexts/tools/appium/capabilities.md","contexts/tools/appium/setup/references/gecko/gecko-decision-logic.md","contexts/tools/appium/setup/references/gecko/gecko-driver-validation.md","contexts/tools/appium/setup/references/server-smoke.md"]'
   renma.security-profile: appium-local-workflows
 ---
 
@@ -27,24 +27,18 @@ for browser or package-manager changes.
 
 ## Workflow
 
-1. Load the global command profile by default or the local profile only when
-   explicitly requested.
-2. Load the Gecko profile, shared Appium setup basics, Firefox prerequisites,
-   and Gecko decision, driver-validation, and smoke references.
-3. Run `node tools/appium/setup/scripts/check-gecko-env.mjs --format summary --report auto`; add
-   `--appium-mode local` only for explicitly requested local mode. Require
-   top-level `summary.requiredOk: true`.
-   Apply required fixes in technical dependency order and rerun affected checks.
-   If the gate remains unresolved, report `blocked` with evidence and the next
-   action. Load the matching example only when needed.
-4. Verify `appium driver doctor gecko` reports `0 required fixes needed`, or
-   record `not-supported` and require the install, list, Firefox, and smoke
-   gates instead. Use `npx --no-install appium ...` for the direct check in
-   local mode.
-5. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver gecko --report auto`;
-   add `--appium-mode local` only in local mode. Require
-   `summary.requiredOk: true` for server readiness, driver evidence, and
-   cleanup. The smoke reference documents target-specific options.
+1. Load the selected command profile (global by default) and setup basics.
+   Also load the Gecko profile and Firefox prerequisites.
+   For explicit local mode, add `--appium-mode local` to both helpers.
+2. Run `node tools/appium/setup/scripts/check-gecko-env.mjs --format summary --report auto`.
+   If blocked, follow the driver environment guidance in setup basics.
+3. Verify the detected Firefox executable matches the requested channel and
+   `summary.requiredOk` is true.
+   Reuse `doctorEvidence` when supported. Otherwise record `not-supported`
+   only for `summary.doctorSupported: false` and retain all other checks.
+4. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver gecko --report auto`.
+   Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
+   Read the shared server smoke reference only if this check fails.
 
 ## Gecko setup safety and approval constraints
 

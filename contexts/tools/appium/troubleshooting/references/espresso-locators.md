@@ -2,6 +2,8 @@
 security_profile: appium-local-workflows
 owner: appium
 id: appium.troubleshooting.references.espresso-locators
+optional_context:
+  - contexts/tools/appium/troubleshooting/references/android-webview.md
 
 ---
 
@@ -24,11 +26,8 @@ Use the driver docs for the full strategy list and matcher syntax. Keep this pag
 - When targeting off-screen items inside an `AdapterView` (`ListView`, `GridView`, etc.) under the `espresso` subdriver, prefer `-android datamatcher` (which uses Espresso `onData` and scrolls automatically) over `-android viewmatcher` or `xpath` (which only match views currently in the hierarchy).
 
 ## Subdriver And Hybrid Checks
-```bash
-adb shell dumpsys package com.android.chrome | grep versionName
-adb shell dumpsys package com.google.android.webview | grep versionName
-adb shell dumpsys package com.android.webview | grep versionName
-```
+- For a suspected Chromedriver mismatch, check package versions using
+  `contexts/tools/appium/troubleshooting/references/android-webview.md`.
 - If a Compose screen returns only the outer `ComposeView` in page source, switch the `driver` setting to `compose` and capture page source again before changing the selector.
 - If the element is inside a WebView, confirm whether the test is using `NATIVE_APP` (`mobile: webAtoms`) or a `WEBVIEW_*` context, and verify Chromedriver compatibility with the device WebView version when using `WEBVIEW_*`.
 

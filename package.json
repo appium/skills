@@ -1,0 +1,10 @@
+{
+  "name": "appium-skills",
+  "private": true,
+  "scripts": {
+    "check:renma": "renma scan . --strict && node tools/check-guidance-contexts.mjs"
+  },
+  "devDependencies": {
+    "renma": "0.44.2"
+  }
+}

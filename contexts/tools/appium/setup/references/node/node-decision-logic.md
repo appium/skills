@@ -24,7 +24,7 @@ description: "Node.js and npm setup triggers for Appium environment setup"
 Run:
 
 ```bash
-node tools/appium/setup/scripts/check-node-env.mjs
+node tools/appium/setup/scripts/check-node-env.mjs --format summary --report auto
 ```
 
 Use `summary.requiredOk` as the read-only setup gate and inspect `checks.npmPing` before package installation.

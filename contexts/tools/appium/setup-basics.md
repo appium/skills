@@ -5,6 +5,7 @@ id: appium.setup.basics
 status: stable
 source: contexts/tools/appium/setup-basics.md
 optional_context:
+  - contexts/tools/appium/setup/references/appium-install.md
   - contexts/tools/appium/setup/references/node/node-decision-logic.md
   - contexts/tools/appium/setup/references/node/node-version-manager-setup.md
   - contexts/tools/appium/setup/references/node/node-npm-health.md
@@ -24,7 +25,7 @@ Start with the read-only readiness helper, or reuse equivalent current-run
 evidence from the calling driver helper:
 
 ```bash
-node tools/appium/setup/scripts/check-node-env.mjs
+node tools/appium/setup/scripts/check-node-env.mjs --format summary --report auto
 ```
 
 If Node is missing and the helper cannot run, use shell detection as evidence.
@@ -38,6 +39,26 @@ Load only the references needed for failed or unresolved checks:
   registry, or Windows PowerShell policy failures.
 - `contexts/tools/appium/setup/references/node/node-validation-evidence.md`
   when the helper's evidence needs interpretation.
+
+## Driver environment results
+
+- When `summary.requiredOk` passes, skip repair references. For drivers with
+  doctor checks, reuse successful `doctorEvidence` with the
+  `0 required fixes needed` line. Run doctor directly in the selected mode
+  only for missing or invalidated evidence.
+- On failure, `nextActions` identifies the first blocker by `id`, explains the
+  `reason`, and names the relevant `context`. Check the evidence and read the driver
+  decision logic before making changes. A failed listing cannot establish
+  that a driver is missing.
+  For a confirmed server install or upgrade, read
+  `contexts/tools/appium/setup/references/appium-install.md` after version
+  selection. Load the matching example only if needed.
+- After an authorized fix, use `recheck` to identify affected checks. Refresh
+  them and any other invalidated evidence through the driver helper before
+  smoke. Run separate commands only for evidence the helper cannot provide.
+- If evidence is inconclusive, inspect the relevant check in `diagnosticsPath`.
+  If a required check remains unresolved, report `blocked` with evidence and
+  the next action. Guidance never grants permission or replaces a required gate.
 
 ## Appium Version Selection
 
@@ -76,7 +97,9 @@ helper's `nodeMajorAtLeast20` check alone cannot establish compatibility.
 
 ## Evidence To Report
 
-Report OS, architecture, shell, `node -v`, `npm -v`, active Node executable path, active npm executable path, detected version manager, npm registry, npm ping result, and any engine-range compatibility issue.
+Report Node and npm versions, registry connectivity, and any compatibility
+issue. Include host, executable paths, version manager, and registry details
+only when requested or relevant to a failure.
 
 ## Constraints
 

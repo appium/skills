@@ -14,7 +14,7 @@ description: "Detect Android setup host, Java, SDK variables, ADB, and emulator 
 Run the deterministic read-only check before installing anything:
 
 ```bash
-node tools/appium/setup/scripts/check-android-env.mjs
+node tools/appium/setup/scripts/check-android-env.mjs --format summary --report auto
 ```
 
 Use `host`, `environment`, `paths`, `checks.java`, `checks.javac`, and `checks.adbVersion` as the detection evidence.

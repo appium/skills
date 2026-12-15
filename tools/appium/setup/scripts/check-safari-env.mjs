@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { reportingOptions, writeReport } from "./reporting.mjs";
+import { withSetupGuidance } from "./setup-guidance.mjs";
 const outputOptions = reportingOptions();
 import os from "node:os";
 import {
@@ -56,4 +57,4 @@ const report = {
   },
 };
 
-writeReport(report, outputOptions);
+writeReport(withSetupGuidance("safari", report), outputOptions);

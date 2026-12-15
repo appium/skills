@@ -3,16 +3,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { reportingOptions, writeReport } from "../../setup/scripts/reporting.mjs";
+import { guidance, redactCredentials, reportingOptions, writeReport } from "../../setup/scripts/reporting.mjs";
 
 const RELEVANT_LOG_PATTERN =
   /WebDriverAgent|xcodebuild|Proxying|timed out|ECONNREFUSED|Signing for|ApplicationVerificationFailed|provisioning profile|ServerURLHere|DerivedData/i;
 
 export function sanitizeDiagnosticText(value) {
-  return String(value || "")
-    .replace(/\u001b\[[0-9;]*m/g, "")
-    .replace(/(https?:\/\/)[^\s/@]+:[^\s/@]+@/g, "$1<redacted>@")
-    .replace(/([?&](?:token|key|password|secret)=)[^&\s]+/gi, "$1<redacted>")
+  return redactCredentials(value)
     .replace(
       /\b(DEVELOPMENT_TEAM|xcodeOrgId)(?:\\?["'])?\s*[=:]\s*(?:\\?["'])?[A-Za-z0-9]{10}\b(?:\\?["'])?/g,
       "$1=<redacted-team-id>",
@@ -35,6 +32,7 @@ function sanitizeUrl(rawUrl) {
         parsed.searchParams.set(key, "<redacted>");
       }
     }
+    parsed.hash = "";
     return parsed.toString().replace(/\/$/, "");
   } catch {
     return sanitizeDiagnosticText(rawUrl).replace(/\/$/, "");
@@ -331,7 +329,7 @@ function safeMtime(targetPath) {
   }
 }
 
-export function inspectDerivedDataWda(derivedDataInput, discoveredPaths = [], maxLines = 50) {
+export function inspectDerivedDataWda(derivedDataInput, discoveredPaths = [], maxLines = 50, includeDefault = true) {
   const defaultDerivedData = path.join(os.homedir(), "Library/Developer/Xcode/DerivedData");
   const candidateRoots = [];
 
@@ -341,7 +339,7 @@ export function inspectDerivedDataWda(derivedDataInput, discoveredPaths = [], ma
     for (const discovered of discoveredPaths) {
       candidateRoots.push(discovered);
     }
-    if (existsSync(defaultDerivedData)) {
+    if (includeDefault && existsSync(defaultDerivedData)) {
       candidateRoots.push(defaultDerivedData);
     }
   }
@@ -510,6 +508,33 @@ export async function probeWdaStatus(wdaUrl, timeoutMs = 5000) {
   }
 }
 
+// A successful collection can still contain failures from a previous run.
+// Prefer explicit input and live probe errors over historical log signals.
+export function wdaGuidance({ inputsOk, wdaStatusOk, wdaStatusHttpOk, failureSignals }) {
+  const context = "contexts/tools/appium/troubleshooting/references/xcuitest-troubleshooting.md";
+  if (!inputsOk) {
+    return guidance("check-wda-inputs", "Confirm the requested log or DerivedData path and available evidence.",
+      context, "wda-diagnostics");
+  }
+  if (wdaStatusOk === false) {
+    return wdaStatusHttpOk
+      ? guidance("check-wda-readiness", "The HTTP response did not confirm WDA readiness.", context, "wda-status")
+      : guidance("check-wda-endpoint", "Verify the selected endpoint and port forwarding.", context, "wda-status");
+  }
+  if (failureSignals.signingError) {
+    return guidance("check-wda-signing", "Match signing evidence to the failing build before changing anything.",
+      context, "wda-build");
+  }
+  if (failureSignals.xcodebuildFailed) {
+    return guidance("check-wda-build", "Identify the first Xcode error for the failing build.", context, "wda-build");
+  }
+  if (failureSignals.proxyFailure) {
+    return guidance("check-wda-proxy", "Compare the failed proxy target with the intended WDA endpoint.",
+      context, "wda-proxy");
+  }
+  return guidance();
+}
+
 export async function collectWdaDiagnostics(options = {}) {
   const {
     appiumLog = "",
@@ -549,6 +574,8 @@ export async function collectWdaDiagnostics(options = {}) {
     derivedData,
     rawDerivedDataPaths,
     maxLines,
+    // A status-only probe should not read historical Xcode logs.
+    !wdaUrl || Boolean(appiumLog),
   );
 
   const wdaStatus = wdaUrl ? await probeWdaStatus(wdaUrl, timeoutMs) : null;
@@ -568,7 +595,7 @@ export async function collectWdaDiagnostics(options = {}) {
   ];
 
   const appiumLogOk = !appiumLog || appiumLogReport.exists;
-  const derivedDataOk = !derivedData || existsSync(derivedData);
+  const derivedDataOk = !derivedData || (existsSync(derivedData) && statSync(derivedData).isDirectory());
   const wdaStatusHttpOk = wdaStatus ? wdaStatus.httpOk : null;
   const wdaReady = wdaStatus ? wdaStatus.ready : null;
   const wdaStatusOk = wdaStatus ? wdaStatus.ok : null;
@@ -578,12 +605,14 @@ export async function collectWdaDiagnostics(options = {}) {
     derivedDataReport.xcresultBundles.length > 0 ||
     wdaStatus !== null;
 
+  const inputsOk = hasEvidence && appiumLogOk && derivedDataOk;
   return {
+    ...wdaGuidance({ inputsOk, wdaStatusOk, wdaStatusHttpOk, failureSignals: combinedSignals }),
     appiumLog: appiumLogReport,
     derivedData: derivedDataReport,
     ...(wdaStatus ? { checks: { wdaStatus } } : {}),
     summary: {
-      requiredOk: Boolean(hasEvidence && appiumLogOk && derivedDataOk && (wdaStatusOk === null || wdaStatusOk)),
+      requiredOk: inputsOk && wdaStatusOk !== false,
       appiumLogInspected: appiumLogReport.exists,
       wdaLogFilesFound: derivedDataReport.logFiles.length,
       xcresultBundlesFound: derivedDataReport.xcresultBundles.length,
@@ -601,10 +630,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const outputOptions = reportingOptions(process.argv.slice(2), "summary");
     const parsedArgs = parseWdaDiagnosticArgs(outputOptions.args);
     const report = await collectWdaDiagnostics(parsedArgs);
-    writeReport(report, outputOptions);
+    // Keep excerpts and artifact paths in the private report, off compact stdout.
+    const { summary, nextActions, recheck, checks } = report;
+    const compact = { summary, nextActions, recheck };
+    if (checks) {
+      const { ok, status, httpOk, ready } = checks.wdaStatus;
+      compact.checks = { wdaStatus: { ok, status, httpOk, ready } };
+    }
+    writeReport(report, outputOptions, compact);
     process.exitCode = report.summary.requiredOk ? 0 : 1;
   } catch (error) {
-    process.stderr.write(`${error.message}\n`);
+    process.stderr.write(`${sanitizeDiagnosticText(error.message)}\n`);
     process.exitCode = 1;
   }
 }

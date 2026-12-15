@@ -29,7 +29,7 @@ Load these references in order:
 ## Validation Command
 
 ```bash
-node tools/appium/setup/scripts/check-bundletool-env.mjs
+node tools/appium/setup/scripts/check-bundletool-env.mjs --format summary --report auto
 ```
 
 Use `summary.requiredOk: true` as the read-only setup gate after the user explicitly requests bundletool capability.

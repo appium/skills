@@ -7,8 +7,8 @@ metadata:
   renma.title: XCUITest Setup Workflow
   renma.owner: appium
   renma.tags: '["setup","xcuitest","ios","tvos"]'
-  renma.requires-context: '["contexts/platform/macos/profile.md","contexts/tools/appium/setup/profiles/xcuitest.md","contexts/tools/appium/setup-basics.md","contexts/platform/macos/xcode-prereqs.md","contexts/tools/appium/setup/references/xcuitest/xcuitest-decision-logic.md","contexts/tools/appium/setup/references/xcuitest/xcuitest-driver-doctor.md","contexts/tools/appium/setup/references/xcuitest/xcuitest-smoke-status.md"]'
-  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/tools/appium/setup/examples/xcuitest.md","contexts/tools/appium/capabilities.md","contexts/tools/ffmpeg/setup.md"]'
+  renma.requires-context: '["contexts/platform/macos/profile.md","contexts/tools/appium/setup/profiles/xcuitest.md","contexts/tools/appium/setup-basics.md","contexts/platform/macos/xcode-prereqs.md"]'
+  renma.optional-context: '["contexts/tools/appium/setup/profiles/global-appium.md","contexts/tools/appium/setup/profiles/local-npx.md","contexts/tools/appium/setup/examples/xcuitest.md","contexts/tools/appium/capabilities.md","contexts/tools/ffmpeg/setup.md","contexts/tools/appium/setup/references/xcuitest/xcuitest-decision-logic.md","contexts/tools/appium/setup/references/xcuitest/xcuitest-driver-doctor.md","contexts/tools/appium/setup/references/server-smoke.md"]'
   renma.security-profile: appium-local-workflows
 ---
 
@@ -31,24 +31,17 @@ optional FFmpeg requests.
 
 ## Workflow
 
-1. Load the global command profile by default or the local profile only when
-   explicitly requested.
-2. Load the macOS and XCUITest profiles, shared Appium setup basics, Xcode
-   prerequisites, and XCUITest decision, driver-doctor, and smoke references.
-3. Run `node tools/appium/setup/scripts/check-xcuitest-env.mjs --format summary --report auto`; add
-   `--appium-mode local` only for explicitly requested local mode. Require
-   top-level `summary.requiredOk: true`.
-   Apply required fixes in technical dependency order and rerun affected checks.
-   If the gate remains unresolved, report `blocked` with evidence and the next
-   action. Load the matching example only when needed.
-4. Verify the direct doctor output reports `0 required fixes needed` using
-   `appium driver doctor xcuitest`, or
-   `npx --no-install appium driver doctor xcuitest` in local mode.
-5. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver xcuitest --report auto`;
-   add `--appium-mode local` only in local mode. Require
-   `summary.requiredOk: true` for server readiness, driver evidence, and
-   cleanup. The smoke reference documents target-specific options.
-6. For a real device, record passing shared-setup evidence before continuing
+1. Load the selected command profile (global by default) and setup basics.
+   Also load the macOS and XCUITest profiles and Xcode prerequisites.
+   For explicit local mode, add `--appium-mode local` to both helpers.
+2. Run `node tools/appium/setup/scripts/check-xcuitest-env.mjs --format summary --report auto`.
+   If blocked, follow the driver environment guidance in setup basics.
+3. Verify `summary.requiredOk` is true and Xcode can list available simulators.
+   Reuse successful `doctorEvidence`.
+4. Run `node tools/appium/setup/scripts/smoke-appium-server.mjs --driver xcuitest --report auto`.
+   Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
+   Read the shared server smoke reference only if this check fails.
+5. For a real device, record passing shared-setup evidence before continuing
    to `skills/xcuitest-real-device-config/SKILL.md`.
 
 ## XCUITest setup safety and approval constraints

@@ -17,7 +17,7 @@ Use the first maintained manager already present:
 - `fnm`
 - `asdf`
 
-Install or switch to active LTS, then re-run `node tools/appium/setup/scripts/check-node-env.mjs`.
+Install or switch to active LTS, then re-run `node tools/appium/setup/scripts/check-node-env.mjs --format summary --report auto`.
 
 ## Windows Fallback
 

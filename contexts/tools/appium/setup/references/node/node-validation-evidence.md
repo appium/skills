@@ -14,7 +14,7 @@ description: "Final Node.js and npm validation evidence for setup completion"
 Run:
 
 ```bash
-node tools/appium/setup/scripts/check-node-env.mjs
+node tools/appium/setup/scripts/check-node-env.mjs --format summary --report auto
 ```
 
 Completion requires `summary.requiredOk: true`. If `summary.npmConnectivityOk` is false, do not install packages until the registry or network issue is handled.

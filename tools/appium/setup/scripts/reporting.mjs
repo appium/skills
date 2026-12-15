@@ -23,12 +23,20 @@ export function reportingOptions(args = process.argv.slice(2), defaultFormat = "
   return options;
 }
 
-function excerpt(value, limit = 400) {
+// A diagnostic hint never changes the result of the check that produced it.
+export function guidance(id, reason, context, ...recheck) {
+  return { nextActions: id ? [{ id, reason, context }] : [], recheck };
+}
+
+export function redactCredentials(value) {
   return String(value || "").replace(/\u001b\[[0-9;]*m/g, "")
     .replace(/(https?:\/\/)[^\s/@]+:[^\s/@]+@/g, "$1<redacted>@")
     .replace(/(Bearer\s+)\S+/gi, "$1<redacted>")
-    .replace(/([?&](?:token|key|password|secret)=)[^&\s]+/gi, "$1<redacted>")
-    .trim().slice(0, limit);
+    .replace(/([?&](?:token|key|password|secret)=)[^&\s]+/gi, "$1<redacted>");
+}
+
+function excerpt(value, limit = 400) {
+  return redactCredentials(value).trim().slice(0, limit);
 }
 
 export function summarizeReport(report) {
@@ -71,7 +79,7 @@ export function summarizeReport(report) {
   };
 }
 
-export function writeReport(report, options = reportingOptions()) {
+export function writeReport(report, options = reportingOptions(), summarySource = report) {
   const reportPath = options.reportPath === "auto"
     ? path.join(mkdtempSync(path.join(os.tmpdir(), "appium-report-")), "report.json")
     : options.reportPath;
@@ -81,7 +89,7 @@ export function writeReport(report, options = reportingOptions()) {
       flag: "wx", mode: 0o600,
     });
   }
-  const output = options.format === "summary" ? summarizeReport(report) : report;
+  const output = options.format === "summary" ? summarizeReport(summarySource) : report;
   if (reportPath) output.diagnosticsPath = reportPath;
   process.stdout.write(`${JSON.stringify(output, null, options.format === "summary" ? 0 : 2)}\n`);
 }

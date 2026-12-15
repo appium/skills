@@ -14,7 +14,7 @@ description: "Validate Android device inventory, create an emulator only when ne
 Run:
 
 ```bash
-node tools/appium/setup/scripts/check-android-env.mjs
+node tools/appium/setup/scripts/check-android-env.mjs --format summary --report auto
 ```
 
 Use `checks.devices`, `checks.avds`, `summary.connectedDeviceCount`, and `summary.avdCount`.
@@ -56,4 +56,4 @@ Windows should use the same ordering: native architecture first, fallback archit
 
 ## Final Validation
 
-Run `node tools/appium/setup/scripts/check-android-env.mjs` and require `summary.requiredOk: true`. Report any false `installed` field, missing recommended PATH entry, connected device count, and AVD count.
+Run `node tools/appium/setup/scripts/check-android-env.mjs --format summary --report auto` and require `summary.requiredOk: true`. Report any false `installed` field, missing recommended PATH entry, connected device count, and AVD count.

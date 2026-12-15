@@ -27,7 +27,7 @@ Start with read-only validation, or reuse equivalent current-run evidence from
 the calling driver helper:
 
 ```bash
-node tools/appium/setup/scripts/check-android-env.mjs
+node tools/appium/setup/scripts/check-android-env.mjs --format summary --report auto
 ```
 
 Load `contexts/platform/android/decision-logic.md` before any environment change.
@@ -65,4 +65,6 @@ this workflow unless explicitly requested.
 
 ## Evidence To Report
 
-Report host OS and architecture, `java -version`, `javac -version`, `JAVA_HOME`, `ANDROID_HOME`, `adb version`, `adb devices -l`, `emulator -version`, `emulator -list-avds`, installed SDK package evidence from `sdkmanager --list_installed`, and any Android Studio or OpenJDK path chosen.
+Report Java and SDK readiness, device and AVD counts, and any missing
+prerequisites. Include paths and individual command results when requested
+or relevant to a failure.

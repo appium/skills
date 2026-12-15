@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { run, doctorRequiredOk, driverDoctorStatus, parseDriverVersion } from "../appium/setup/scripts/env-check-helpers.mjs";
 import { summarizeReport, reportingOptions, writeReport } from "../appium/setup/scripts/reporting.mjs";
 import { smokeServer, parseOptions, serverCommand } from "../appium/setup/scripts/smoke-appium-server.mjs";
+import { withSetupGuidance } from "../appium/setup/scripts/setup-guidance.mjs";
 import { validateRepository } from "../validate-repository.mjs";
 import { commandInvocation, windowsArgument } from "../appium/setup/scripts/windows-command.mjs";
 import { windowsJobScript } from "../appium/setup/scripts/windows-job.mjs";
@@ -17,6 +18,7 @@ import {
   parseAppiumWdaLog,
   parseWdaDiagnosticArgs,
   sanitizeDiagnosticText,
+  wdaGuidance,
 } from "../appium/troubleshooting/scripts/collect-wda-diagnostics.mjs";
 
 const fixture = fileURLToPath(new URL("fixtures/fake-appium.mjs", import.meta.url));
@@ -120,49 +122,156 @@ test("capture overflow is explicit and cannot pass", () => {
     { supported: true, requiredOk: false });
 });
 
-for (const driver of ["xcuitest", "espresso", "mac2", "uiautomator2", "chromium", "gecko"]) {
-test(`${driver} summary accepts doctor evidence from either stream only on success`, { skip: windows && ["xcuitest", "mac2"].includes(driver) }, (t) => {
+function checkGuidance(driver, report, id, recheck) {
+  const { nextActions, recheck: checks, summary } = withSetupGuidance(driver, report);
+  assert.deepEqual(summary, report.summary);
+  assert.deepEqual(checks, recheck);
+  assert.deepEqual(nextActions.map((action) => action.id), [id]);
+  const [{ context, reason }] = nextActions;
+  assert.ok(reason);
+  assert.ok(statSync(new URL(`../../${context}`, import.meta.url)).isFile(), context);
+  return context;
+}
+
+test("setup guidance distinguishes failed inspection, missing drivers and doctor failures", () => {
+  for (const driver of ["chromium", "espresso", "gecko", "mac2", "safari", "uiautomator2", "xcuitest"]) {
+    const version = { ok: false };
+    const list = { ok: false };
+    const report = {
+      summary: { requiredOk: false, driverInstalled: false, doctorRequiredOk: false },
+      appium: driver === "uiautomator2"
+        ? { version, drivers: list, major: 4 }
+        : { checks: { appiumVersion: version, driverList: list }, appiumMajor: 4 },
+    };
+    report.appium.appiumMode = "local";
+    assert.match(checkGuidance(driver, report, "check-appium", ["appium", "driver-list", "doctor"]), /local-npx/);
+    version.ok = true;
+    checkGuidance(driver, report, "check-driver-list", ["driver-list", "doctor"]);
+    list.ok = true;
+    if (driver === "uiautomator2") {
+      report.summary.appiumHomeAccessBlocked = true;
+      checkGuidance(driver, report, "check-appium-home", ["driver-list", "doctor"]);
+      report.summary.appiumHomeAccessBlocked = false;
+    }
+    checkGuidance(driver, report, "check-driver", ["driver-list", "doctor"]);
+    report.summary.driverInstalled = true;
+    report.summary.driverVersion = "1.0.0";
+    checkGuidance(driver, report, "check-doctor", ["doctor"]);
+  }
+});
+
+test("Android guidance resolves upstream failures before driver repair", () => {
+  const summary = { requiredOk: false, javaOk: true, javacOk: false };
+  const report = { summary: { requiredOk: false }, android: { ok: true, summary } };
+  const check = (id, ...checks) => checkGuidance("uiautomator2", report, id, checks);
+  assert.match(check("check-java", "android", "doctor"), /java-configuration/);
+  checkGuidance("espresso", { android: {}, summary }, "check-java", ["android", "doctor"]);
+  summary.javacOk = true;
+  summary.androidHomeExists = false;
+  check("check-sdk-path", "android", "doctor");
+  summary.androidHomeExists = true;
+  summary.baseToolingOk = false;
+  check("check-android-tools", "android", "doctor");
+  summary.baseToolingOk = true;
+  summary.deviceInventoryOk = false;
+  summary.targetReady = false;
+  check("check-inventory", "android");
+  summary.deviceInventoryOk = true;
+  check("check-target", "android");
+  report.android.ok = false;
+  check("check-android-report", "android");
+});
+
+test("platform blockers take precedence over driver installation", () => {
+  for (const driver of ["mac2", "xcuitest"]) {
+    const report = { summary: { requiredOk: false, macHost: false }, xcode: { checks: { license: { ok: false } } } };
+    checkGuidance(driver, report, "require-macos", ["host"]);
+    report.summary.macHost = true;
+    checkGuidance(driver, report, "check-xcode", ["xcode", "doctor"]);
+  }
+  for (const [driver, field] of [["gecko", "firefoxAvailable"], ["chromium", "supportedBrowserFound"], ["safari", "safaridriverOk"]]) {
+    const summary = { requiredOk: false, [field]: false, doctorSupported: false };
+    checkGuidance(driver, { summary }, "check-browser", ["browser", "doctor"]);
+    const passed = withSetupGuidance(driver, { summary: { ...summary, [field]: true, requiredOk: true } });
+    assert.deepEqual(passed.nextActions, []);
+    assert.deepEqual(passed.recheck, []);
+  }
+});
+
+function environmentFixture(t, driver) {
   const dir = temporary(t);
   const shim = `#!/usr/bin/env node
 const name = process.argv[1].split(/[\\\\/]/).pop().replace(/\\.mjs$/, "");
 if (name === "appium") {
   if (process.argv[2] === "-v") console.log("3.5.2");
-  else if (process.argv[3] === "list") console.log(JSON.stringify({[process.env.TEST_DRIVER]: {version: "12.8.2"}}));
-  else if (process.argv[3] === "doctor") {
+  else if (process.argv[3] === "list") {
+    console.log(process.env.TEST_LIST ?? JSON.stringify({[process.env.TEST_DRIVER]: {version: "12.8.2"}}));
+    if (process.env.TEST_LIST_WARNING) console.error(process.env.TEST_LIST_WARNING);
+  } else if (process.argv[3] === "doctor") {
     process[process.env.TEST_DOCTOR_STREAM].write(process.env.TEST_DOCTOR_OUTPUT);
     process.exitCode = Number(process.env.TEST_DOCTOR_EXIT);
   } else process.exitCode = 1;
 } else if (name === "xcodebuild") console.log("Xcode 26.6");
 else if (name === "xcode-select") console.log("/fixture/Xcode.app/Contents/Developer");
 else if (name === "xcrun") console.log("== Devices ==");
+else if (name === "javac" && process.env.TEST_NO_JAVAC) process.exitCode = 1;
 else if (name === "java" || name === "javac") console.log("21.0.1");
 else if (name === "adb") console.log("List of devices attached");
 else if (name === "emulator") console.log("fixture-avd");
 else if (name === "sdkmanager") console.log("platform-tools | installed\\nemulator | installed\\nplatforms;android-35 | installed\\nbuild-tools;35.0.0 | installed");
 else console.log("fixture version 1.0");
 `;
-  for (const name of ["appium", "xcodebuild", "xcode-select", "xcrun", "java", "javac", "adb", "emulator", "sdkmanager", "firefox", "geckodriver", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge"]) {
+  for (const name of ["appium", "xcodebuild", "xcode-select", "xcrun", "java", "javac", "adb", "emulator", "sdkmanager", "firefox", "geckodriver", "safaridriver", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge"]) {
     launcher(dir, name, shim, name === "sdkmanager" ? ".bat" : ".cmd");
   }
   const cli = fileURLToPath(new URL(`../appium/setup/scripts/check-${driver}-env.mjs`, import.meta.url));
+  return (env) => {
+    const result = spawnSync(process.execPath, [cli, "--format", "summary"], {
+      cwd: dir, encoding: "utf8", timeout: 30000,
+      env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`,
+        ANDROID_HOME: dir, ANDROID_SDK_ROOT: dir, TEST_DRIVER: driver,
+        TEST_DOCTOR_STREAM: "stdout", TEST_DOCTOR_OUTPUT: "0 required fixes needed",
+        TEST_DOCTOR_EXIT: "0", ...env },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+}
+
+test("UiAutomator2 CLI distinguishes Java, missing driver and missing version evidence", (t) => {
+  const inspect = environmentFixture(t, "uiautomator2");
+  const java = inspect({ TEST_NO_JAVAC: "1", TEST_LIST: "{}" });
+  assert.equal(java.android.summary.javacOk, false);
+  assert.equal(java.nextActions[0].id, "check-java");
+  const missing = inspect({ TEST_LIST: "{}" });
+  assert.equal(missing.nextActions[0].id, "check-driver");
+  const unknown = inspect({ TEST_LIST: '{"uiautomator2":{}}' });
+  assert.equal(unknown.summary.driverInstalled, true);
+  assert.equal(unknown.status, "blocked");
+  assert.equal(unknown.nextActions[0].id, "check-driver-version");
+  const ready = inspect({ TEST_LIST_WARNING: "warning on stderr" });
+  assert.equal(ready.status, "passed");
+  assert.equal(ready.summary.driverVersion, "12.8.2");
+  assert.deepEqual(ready.nextActions, []);
+});
+
+for (const driver of ["xcuitest", "espresso", "mac2", "uiautomator2", "chromium", "gecko", "safari"]) {
+test(`${driver} summary accepts doctor evidence from either stream only on success`, { skip: windows && ["xcuitest", "mac2", "safari"].includes(driver) }, (t) => {
+  const inspect = environmentFixture(t, driver);
   for (const stream of ["stdout", "stderr"]) {
     for (const [exitCode, output, expected] of [
       [0, "0 required fixes needed, 2 optional fixes possible.\n", true],
       [1, "0 required fixes needed\n", false],
       [0, "1 required fixes needed\n", false],
     ]) {
-      const result = spawnSync(process.execPath, [cli, "--format", "summary"], {
-        cwd: dir, encoding: "utf8", timeout: 30000,
-        env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`,
-          ANDROID_HOME: dir, ANDROID_SDK_ROOT: dir, TEST_DRIVER: driver,
-          TEST_DOCTOR_STREAM: stream, TEST_DOCTOR_OUTPUT: output, TEST_DOCTOR_EXIT: String(exitCode) },
-      });
-      assert.equal(result.status, 0, result.stderr);
-      const report = JSON.parse(result.stdout);
+      const report = inspect({ TEST_DOCTOR_STREAM: stream, TEST_DOCTOR_OUTPUT: output, TEST_DOCTOR_EXIT: String(exitCode) });
       assert.equal(report.summary.doctorRequiredOk, expected, `${stream}, exit ${exitCode}, ${output}`);
       if (driver !== "uiautomator2") assert.equal(report.appium.strictDoctorGateOk, expected);
-      const hostSupported = !["xcuitest", "mac2"].includes(driver) || process.platform === "darwin";
+      const hostSupported = !["xcuitest", "mac2", "safari"].includes(driver) || process.platform === "darwin";
       assert.equal(report.summary.requiredOk, expected && hostSupported);
+      const expectedActions = !hostSupported ? ["require-macos"] : expected ? [] : ["check-doctor"];
+      assert.deepEqual(report.nextActions.map((action) => action.id), expectedActions);
+      if (expected && hostSupported) assert.deepEqual(report.recheck, []);
     }
   }
 });
@@ -376,6 +485,45 @@ test("repository validator detects broken links, metadata, syntax, and whitespac
   for (const check of ["metadata", "syntax", "whitespace"]) assert.ok(report.errors.some((item) => item.check === check), check);
 });
 
+test("WDA CLI keeps excerpts in the private report and separates collection from diagnosis", (t) => {
+  const dir = temporary(t);
+  const log = path.join(dir, "appium.log");
+  const output = path.join(dir, "diagnostics.json");
+  writeFileSync(log, "[WebDriverAgent] xcodebuild failed with code 65 Authorization: Bearer private-value");
+  const cli = fileURLToPath(new URL("../appium/troubleshooting/scripts/collect-wda-diagnostics.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [cli, "--appium-log", log, "--derived-data", dir,
+    "--format", "summary", "--report", output], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const compact = JSON.parse(result.stdout);
+  assert.equal(compact.status, "passed");
+  assert.equal(compact.nextActions[0].id, "check-wda-build");
+  assert.deepEqual(compact.recheck, ["wda-build"]);
+  assert.doesNotMatch(result.stdout, /matchedLines|latestLogExcerpt|private-value/);
+  const full = JSON.parse(readFileSync(output, "utf8"));
+  assert.deepEqual(full.nextActions, compact.nextActions);
+  assert.match(full.appiumLog.matchedLines[0], /Bearer <redacted>/);
+  assert.doesNotMatch(JSON.stringify(full), /private-value/);
+  const bad = spawnSync(process.execPath, [cli, "--wda-url", "invalid", "--format", "summary"], { encoding: "utf8" });
+  assert.equal(bad.status, 1, bad.stderr);
+  const blocked = JSON.parse(bad.stdout);
+  assert.equal(blocked.checks.wdaStatus.ok, false);
+  assert.equal(blocked.nextActions[0].id, "check-wda-endpoint");
+  assert.equal(blocked.status, "blocked");
+});
+
+test("WDA guidance prioritizes missing inputs and live failures over stale signals", () => {
+  const failureSignals = { proxyFailure: true };
+  const state = { inputsOk: false, wdaStatusOk: false, wdaStatusHttpOk: false, failureSignals };
+  assert.equal(wdaGuidance(state).nextActions[0].id, "check-wda-inputs");
+  state.inputsOk = true;
+  assert.equal(wdaGuidance(state).nextActions[0].id, "check-wda-endpoint");
+  state.wdaStatusHttpOk = true;
+  assert.equal(wdaGuidance(state).nextActions[0].id, "check-wda-readiness");
+  state.wdaStatusOk = true;
+  assert.equal(wdaGuidance(state).nextActions[0].id, "check-wda-proxy");
+  assert.deepEqual(wdaGuidance({ inputsOk: true, failureSignals: {} }), { nextActions: [], recheck: [] });
+});
+
 test("WDA diagnostics helper collects sanitized Appium and DerivedData logs and probes WDA status", async (t) => {
   const dir = temporary(t);
   const derivedRoot = path.join(dir, "DerivedData");
@@ -423,6 +571,7 @@ test("WDA diagnostics helper collects sanitized Appium and DerivedData logs and 
   ]);
   const report = await collectWdaDiagnostics(parsed);
   assert.equal(report.summary.requiredOk, true);
+  assert.equal(report.nextActions[0].id, "check-wda-signing");
   assert.equal(report.summary.appiumLogInspected, true);
   assert.equal(report.summary.wdaLogFilesFound, 1);
   assert.equal(report.summary.xcresultBundlesFound, 1);
@@ -520,6 +669,8 @@ test("WDA diagnostics helper selects newest log globally, preserves query in sta
   assert.match(invalidScheme.checks.wdaStatus.error, /http:\/\/ or https:\/\//);
 
   const errorPayload = await collectWdaDiagnostics({ wdaUrl: `http://127.0.0.1:${wdaPort}/err` });
+  assert.deepEqual(errorPayload.derivedData.inspectedRoots, []);
+  assert.equal(errorPayload.nextActions[0].id, "check-wda-readiness");
   assert.equal(errorPayload.checks.wdaStatus.httpOk, true);
   assert.equal(errorPayload.checks.wdaStatus.ready, null);
   assert.equal(errorPayload.checks.wdaStatus.ok, false);
