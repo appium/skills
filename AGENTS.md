@@ -20,6 +20,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 
 - Repository development readiness: `skills/prepare-development-environment/SKILL.md`
 - Appium setup selection: `skills/setup/SKILL.md`
+- Optional Android CLI bootstrap or native UI comparison: `skills/android-cli/SKILL.md`
 - UiAutomator2 setup: `skills/setup-uiautomator2/SKILL.md`
 - Espresso setup: `skills/setup-espresso/SKILL.md`
 - Chromium setup: `skills/setup-chromium/SKILL.md`

@@ -218,7 +218,7 @@ else if (name === "javac" && process.env.TEST_NO_JAVAC) process.exitCode = 1;
 else if (name === "java" || name === "javac") console.log("21.0.1");
 else if (name === "adb") console.log("List of devices attached");
 else if (name === "emulator") console.log("fixture-avd");
-else if (name === "sdkmanager") console.log("platform-tools | installed\\nemulator | installed\\nplatforms;android-35 | installed\\nbuild-tools;35.0.0 | installed");
+else if (name === "sdkmanager") console.log(process.env.TEST_SDK_LIST ?? "platform-tools | installed\\nemulator | installed\\nplatforms;android-35 | installed\\nbuild-tools;35.0.0 | installed");
 else console.log("fixture version 1.0");
 `;
   for (const name of ["appium", "xcodebuild", "xcode-select", "xcrun", "java", "javac", "adb", "emulator", "sdkmanager", "firefox", "geckodriver", "safaridriver", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge"]) {
@@ -237,6 +237,28 @@ else console.log("fixture version 1.0");
     return JSON.parse(result.stdout);
   };
 }
+
+test("Android inventory recognizes CLI versions and ignores available packages", (t) => {
+  const inspect = environmentFixture(t, "android");
+  const rows = [
+    "Installed packages:",
+    "  cmdline-tools/latest  unknown -> 24.0.0  Android SDK Command-line Tools",
+    "  emulator  36.6.11 -> 37.3.10  Android Emulator",
+    "  platform-tools  37.0.0  Android SDK Platform-Tools",
+    "  platforms/android-37.0  2.0.0  Android SDK Platform",
+    "  build-tools/36.0.0  36.0.0  Android SDK Build-Tools",
+    "  system-images/android-36/google_apis/arm64-v8a  7.0.0  Google APIs",
+  ];
+  const ready = inspect({ TEST_SDK_LIST: rows.join("\n") });
+  assert.equal(ready.summary.requiredOk, true);
+  assert.ok(Object.values(ready.installed).every(Boolean));
+  rows.splice(5, 0, "Available packages:");
+  const missing = inspect({ TEST_SDK_LIST: rows.join("\n") });
+  assert.equal(missing.installed.buildTools, false);
+  assert.equal(missing.installed.systemImage, false);
+  assert.equal(missing.summary.requiredOk, false);
+  assert.equal(inspect({}).summary.requiredOk, true);
+});
 
 test("UiAutomator2 CLI distinguishes Java, missing driver and missing version evidence", (t) => {
   const inspect = environmentFixture(t, "uiautomator2");

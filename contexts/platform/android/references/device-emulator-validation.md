@@ -40,13 +40,18 @@ else
   FALLBACK_ARCH="arm64-v8a"
 fi
 
-LATEST_API=$(sdkmanager --list | grep -o "system-images;android-[0-9]\+;google_apis;${PRIMARY_ARCH}" | sed -E 's/.*android-([0-9]+).*/\1/' | sort -n | tail -1)
-IMAGE_ARCH="$PRIMARY_ARCH"
-if [ -z "$LATEST_API" ]; then
-  LATEST_API=$(sdkmanager --list | grep -o "system-images;android-[0-9]\+;google_apis;${FALLBACK_ARCH}" | sed -E 's/.*android-([0-9]+).*/\1/' | sort -n | tail -1)
-  IMAGE_ARCH="$FALLBACK_ARCH"
-fi
-IMAGE="system-images;android-${LATEST_API};google_apis;${IMAGE_ARCH}"
+# Normalize Android CLI and legacy sdkmanager IDs before selecting an image.
+IMAGES=$(sdkmanager --list | awk '{print $1}' | tr '/' ';')
+for IMAGE_ARCH in "$PRIMARY_ARCH" "$FALLBACK_ARCH"; do
+  LATEST_API=$(printf '%s\n' "$IMAGES" | awk -F';' -v arch="$IMAGE_ARCH" '
+    $1 == "system-images" && $2 ~ /^android-[0-9]+$/ && $3 == "google_apis" && $4 == arch {
+      sub(/^android-/, "", $2)
+      print $2
+    }' | sort -n | tail -1)
+  if [ -n "$LATEST_API" ]; then break; fi
+done
+# Stop here if no matching stable image was listed.
+IMAGE="system-images;android-${LATEST_API:?No matching system image};google_apis;${IMAGE_ARCH}"
 sdkmanager "$IMAGE"
 avdmanager create avd -n "api${LATEST_API}-google-${IMAGE_ARCH}" -k "$IMAGE" --device "pixel"
 emulator -list-avds

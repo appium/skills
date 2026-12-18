@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android CLI for Appium"
+  short_description: "Bootstrap SDK tools and compare native Android UI"
+  default_prompt: "Use $android-cli to check SDK tooling or reproduce a native Appium lookup on a dedicated Android target."

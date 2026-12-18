@@ -3,6 +3,7 @@ security_profile: appium-local-workflows
 owner: appium
 id: appium.troubleshooting.references.uiautomator2-locators
 optional_context:
+  - contexts/platform/android/cli-diagnostics.md
   - contexts/tools/appium/troubleshooting/references/android-webview.md
 
 ---
@@ -21,6 +22,10 @@ Use the driver docs for the full strategy list and performance tradeoffs. Keep t
 - `-android uiautomator` is useful when ids or accessibility metadata are missing, but keep the query narrow and readable enough to debug from logs.
 - Treat a working `xpath` as proof that the node exists, not as the preferred final fix. Replace it with a stronger native locator when the source exposes one.
 - If the target node is absent from the current page-source snapshot, this is usually an app-state, accessibility, or context problem rather than locator syntax.
+
+For a missing native node, use `contexts/platform/android/cli-diagnostics.md`
+when an independent Android CLI comparison is useful and an isolated run
+is available. Avoid running CLI layout or input alongside UiAutomator2.
 
 ## Hybrid App Checks
 - Before changing a selector, compare `NATIVE_APP` and `WEBVIEW_*` source

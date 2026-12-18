@@ -3,7 +3,7 @@ security_profile: appium-local-workflows
 owner: appium
 id: appium.setup.references.android.android-sdk-commandline-tools
 name: "android-sdk-commandline-tools"
-description: "Install Android SDK command-line tools only when the SDK path is missing"
+description: "Install Android SDK command-line tools when missing from the selected SDK"
 
 ---
 
@@ -14,6 +14,25 @@ description: "Install Android SDK command-line tools only when the SDK path is m
 - macOS: `$HOME/Library/Android/sdk`
 - Linux: `$HOME/Android/Sdk`
 - Windows: `%LOCALAPPDATA%\Android\Sdk`
+
+## Bootstrap with Android CLI
+
+When command-line tools are missing and modern Android CLI is available,
+skip the manual archive, extraction and temporary sdkmanager steps below.
+Set `ANDROID_HOME` to the selected SDK first. Confirm approval for package
+and license changes because installation can write license files without
+a prompt. Use the SDK root explicitly, including for an empty SDK.
+
+```sh
+android --no-metrics --sdk="$ANDROID_HOME" sdk install 'cmdline-tools;latest'
+android --no-metrics --sdk="$ANDROID_HOME" sdk list
+```
+
+In PowerShell use `$env:ANDROID_HOME` in place of `$ANDROID_HOME`.
+Verify `cmdline-tools/latest` in the installed rows and the sdkmanager
+executable under that SDK. Continue with only missing packages. If the CLI
+is unavailable, use the platform fallback below. If inventory fails, check
+repository connectivity before reinstalling.
 
 ## macOS Android Studio Path
 

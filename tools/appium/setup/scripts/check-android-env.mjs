@@ -50,15 +50,22 @@ const emulatorVersion = run(emulatorCommand, ["-version"], { timeout: 15000 });
 const avds = run(emulatorCommand, ["-list-avds"], { timeout: 15000 });
 const sdkPackages = run(sdkmanagerCommand, ["--list_installed"], { timeout: 45000 });
 
-const packageText = `${sdkPackages.stdout}\n${sdkPackages.stderr}`;
 const pathEntries = (env.PATH || "").split(isWindows ? ";" : ":");
+// Command-line tools 24 forward sdkmanager to Android CLI. Its installed
+// rows use slash paths and version columns instead of semicolons and pipes.
+const packages = new Set();
+for (const line of sdkPackages.stdout.split(/\r?\n/)) {
+  if (/^\s*Available (packages|updates):/i.test(line)) break;
+  const row = line.match(/^\s*([^\s|]+)(?:\s*\||\s+(?:\d[\d.]*|unknown)(?:\s|$))/);
+  if (row) packages.add(row[1].replaceAll("/", ";"));
+}
 const installed = {
-  platformTools: /(?:^|\n)\s*platform-tools\s*\|/.test(packageText),
-  emulator: /(?:^|\n)\s*emulator\s*\|/.test(packageText),
-  cmdlineTools: /cmdline-tools;latest/.test(packageText),
-  platform: /platforms;android-\d+/.test(packageText),
-  buildTools: /build-tools;\d+/.test(packageText),
-  systemImage: /system-images;android-\d+/.test(packageText),
+  platformTools: packages.has("platform-tools"),
+  emulator: packages.has("emulator"),
+  cmdlineTools: packages.has("cmdline-tools;latest"),
+  platform: [...packages].some((id) => /^platforms;android-\d/.test(id)),
+  buildTools: [...packages].some((id) => /^build-tools;\d/.test(id)),
+  systemImage: [...packages].some((id) => /^system-images;android-\d/.test(id)),
 };
 const connectedDeviceCount = devices.ok ? parseDeviceCount(devices.stdout) : 0;
 const avdCount = avds.ok && avds.stdout
