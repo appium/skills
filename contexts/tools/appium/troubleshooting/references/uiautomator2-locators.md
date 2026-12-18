@@ -22,6 +22,19 @@ Use the driver docs for the full strategy list and performance tradeoffs. Keep t
 - Treat a working `xpath` as proof that the node exists, not as the preferred final fix. Replace it with a stronger native locator when the source exposes one.
 - If the target node is absent from the current page-source snapshot, this is usually an app-state, accessibility, or context problem rather than locator syntax.
 
+## Inspect a live native session
+
+Use the current session's source and screenshot. Running Android CLI
+layout or selector-based input on the same serial can compete for
+UiAutomation. If the CLI fails, check the existing session with a read-only
+lookup before restarting it. A successful screen capture alone does not
+establish hierarchy access.
+
+Keep the raw source private. For an agent, select candidate nodes locally
+and send only redacted IDs, labels, content descriptions and bounds.
+Include nearby ancestors, state or untagged nodes when needed to disambiguate
+matches. Check the focused window if an overlay may be hiding the app.
+
 ## Hybrid App Checks
 - Before changing a selector, compare `NATIVE_APP` and `WEBVIEW_*` source
   snapshots from the same screen. If the node exists only in the DOM, switch
