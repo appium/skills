@@ -11,59 +11,42 @@ description: "Configure Android SDK environment variables, accept licenses, and 
 
 ## Configure Android SDK Variables
 
-macOS:
+Keep a valid custom SDK root. For macOS or Linux, set a default only if unset.
 
 ```bash
-export ANDROID_HOME="$HOME/Library/Android/sdk"
+if [ -z "$ANDROID_HOME" ]; then
+  case "$(uname -s)" in
+    Darwin) export ANDROID_HOME="$HOME/Library/Android/sdk" ;;
+    Linux) export ANDROID_HOME="$HOME/Android/Sdk" ;;
+  esac
+fi
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
-echo "$ANDROID_HOME"
-command -v adb
-ls "$ANDROID_HOME/emulator/emulator"
-```
-
-Linux:
-
-```bash
-export ANDROID_HOME="$HOME/Android/Sdk"
-export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$PATH"
-echo "$ANDROID_HOME"
-command -v adb
-ls "$ANDROID_HOME/emulator/emulator"
 ```
 
 Windows PowerShell:
 
 ```powershell
-[Environment]::SetEnvironmentVariable('ANDROID_HOME', "$env:LOCALAPPDATA\Android\Sdk", 'User')
-$androidPaths = "$env:LOCALAPPDATA\Android\Sdk\platform-tools;$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin;$env:LOCALAPPDATA\Android\Sdk\emulator"
-$currentPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if ($currentPath -notlike "*$env:LOCALAPPDATA\Android\Sdk\platform-tools*") {
-  [Environment]::SetEnvironmentVariable('Path', "$currentPath;$androidPaths", 'User')
-}
-$env:ANDROID_HOME = [Environment]::GetEnvironmentVariable('ANDROID_HOME', 'User')
-$env:PATH = "$androidPaths;$env:PATH"
+if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk" }
+$env:PATH = "$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\cmdline-tools\latest\bin;$env:ANDROID_HOME\emulator;$env:PATH"
 ```
 
-After configuration, run `node tools/appium/setup/scripts/check-android-env.mjs --format summary --report auto` and verify `paths.missingRecommendedPathEntries` is empty or explain which shell startup file still needs the entries.
+## Install only missing packages
 
-## Accept Licenses And Install Packages
+Reuse the Android helper's `installed` flags. Skip installation when the
+required packages are present. Obtain explicit approval for any license
+changes first. With Android CLI, run one command per missing package.
+For example, to repair missing ADB on macOS or Linux:
 
-macOS/Linux:
-
-```bash
-yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
-sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0"
-adb version
-"$ANDROID_HOME/emulator/emulator" -version
+```sh
+android --no-metrics --sdk="$ANDROID_HOME" sdk install platform-tools
 ```
 
-Windows PowerShell:
+Use `emulator`, `'platforms;android-35'` or `'build-tools;35.0.0'` as needed,
+respecting project versions. For legacy tools use
+`sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools"` with the missing
+package IDs. Review license prompts interactively. In PowerShell replace
+`$ANDROID_HOME` with `$env:ANDROID_HOME`.
 
-```powershell
-sdkmanager --sdk_root="$env:ANDROID_HOME" --licenses
-sdkmanager --sdk_root="$env:ANDROID_HOME" "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0"
-adb version
-& "$env:ANDROID_HOME\emulator\emulator.exe" -version
-```
-
-After package installation, use the script's `installed` object as the deterministic pass/fail summary.
+Run `node tools/appium/setup/scripts/check-android-env.mjs --format summary --report auto`
+after changes. Verify `summary.sdkInventoryOk`, required `installed` flags
+and `paths.missingRecommendedPathEntries`. Report unresolved PATH entries.

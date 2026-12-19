@@ -13,6 +13,7 @@ Each workflow includes or delegates to a self-improvement prompt in the loaded c
 | Skill | Description |
 |---|---|
 | [setup](skills/setup/SKILL.md) | Selects and coordinates the exact driver-specific setup Skills requested by the user |
+| [android-cli](skills/android-cli/SKILL.md) | Bootstraps missing SDK tools or compares native UI with Android CLI on a separate test run |
 | [setup-uiautomator2](skills/setup-uiautomator2/SKILL.md) | Prepares and verifies Appium UiAutomator2 and Android prerequisites |
 | [setup-espresso](skills/setup-espresso/SKILL.md) | Prepares and verifies Appium Espresso and Android prerequisites |
 | [setup-chromium](skills/setup-chromium/SKILL.md) | Prepares and verifies Appium Chromium and a desktop Chromium browser |

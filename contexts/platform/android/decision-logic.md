@@ -17,7 +17,7 @@ source: contexts/platform/android/decision-logic.md
 - On Linux, prefer an existing Android Studio JBR when present, then distro OpenJDK only if needed.
 - On Windows, prefer Android Studio's bundled JBR, then Microsoft OpenJDK only if needed.
 - If `ANDROID_HOME` is unset or points to a missing directory: configure the platform default SDK path.
-- If `adb` is missing: install Android `platform-tools` with `sdkmanager`.
+- If `adb` is missing: install Android `platform-tools` using the SDK package reference for the selected SDK.
 - If the emulator binary is missing under `ANDROID_HOME/emulator`: install the Android emulator package.
 - If no physical device is connected and no emulator instance exists: prepare one emulator using the latest stable `google_apis` system image reported by `sdkmanager --list`.
 - Use the host-optimized emulator architecture first, then fallback architecture.
