@@ -1,0 +1,4 @@
+interface:
+  display_name: "Set Up WinCore"
+  short_description: "Prepare and verify Appium WinCore"
+  default_prompt: "Use $setup-wincore to prepare and verify Appium WinCore."

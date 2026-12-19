@@ -11,6 +11,7 @@ const driverReferences = {
   mac2: "driver-doctor",
   safari: "driver-install",
   uiautomator2: "driver-install",
+  wincore: "decision-logic",
   xcuitest: "driver-doctor",
 };
 
@@ -42,6 +43,10 @@ function nextStep(driver, { summary, appium, android: androidReport, xcode }) {
 
   const reference = `${setup}/references/${driver}/${driver}`;
   const driverContext = `${reference}-${driverReferences[driver]}.md`;
+  if (summary.windowsHost === false) {
+    return guidance("require-windows", "Run Appium on the Windows desktop hosting the target app.",
+      driverContext, "host");
+  }
   if (summary.macHost === false) {
     return guidance("require-macos", "This driver requires a macOS host.",
       "contexts/platform/macos/profile.md", "host");
@@ -87,6 +92,10 @@ function nextStep(driver, { summary, appium, android: androidReport, xcode }) {
   if (!summary.driverInstalled) {
     return guidance("check-driver", "Confirm the driver is absent before installing it.",
       driverContext, "driver-list", "doctor");
+  }
+  if (summary.winCoreCompatible === false) {
+    return guidance("check-driver-version", "Verify WinCore compatibility with the selected Appium version.",
+      driverContext, "appium", "driver-list", "doctor");
   }
   if (driver === "uiautomator2" && !summary.driverVersion) {
     return guidance("check-driver-version", "The installed driver version could not be determined.",

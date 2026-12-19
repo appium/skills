@@ -134,7 +134,7 @@ function checkGuidance(driver, report, id, recheck) {
 }
 
 test("setup guidance distinguishes failed inspection, missing drivers and doctor failures", () => {
-  for (const driver of ["chromium", "espresso", "gecko", "mac2", "safari", "uiautomator2", "xcuitest"]) {
+  for (const driver of ["chromium", "espresso", "gecko", "mac2", "safari", "uiautomator2", "wincore", "xcuitest"]) {
     const version = { ok: false };
     const list = { ok: false };
     const report = {
@@ -237,6 +237,21 @@ else console.log("fixture version 1.0");
     return JSON.parse(result.stdout);
   };
 }
+
+test("WinCore gates Windows, server compatibility and optional doctor support", (t) => {
+  assert.equal(parseOptions(["--driver", "wincore"]).driver, "wincore");
+  const inspect = environmentFixture(t, "wincore");
+  const compatible = { TEST_LIST: '{"wincore":{"version":"3.3.2"}}' };
+  const report = inspect({ ...compatible, TEST_DOCTOR_OUTPUT: "does not export any doctor checks", TEST_DOCTOR_EXIT: "1" });
+  assert.equal(report.summary.doctorSupported, false);
+  assert.equal(report.summary.requiredOk, windows);
+  if (!windows) assert.equal(report.nextActions[0].id, "require-windows");
+  const mismatch = inspect({});
+  assert.equal(mismatch.summary.winCoreCompatible, false);
+  assert.equal(mismatch.summary.requiredOk, false);
+  if (windows) assert.equal(mismatch.nextActions[0].id, "check-driver-version");
+  assert.equal(inspect({ ...compatible, TEST_DOCTOR_OUTPUT: "1 required fixes needed" }).summary.requiredOk, false);
+});
 
 test("Android inventory recognizes CLI versions and ignores available packages", (t) => {
   const inspect = environmentFixture(t, "android");
