@@ -35,6 +35,10 @@ function* blockers(driver) {
       yield driver === "espresso" ? { android: {}, summary } : { android: { ok: true, summary } };
     }
   }
+  if (driver === "wincore") {
+    yield { summary: { windowsHost: false } };
+    yield { appium, summary: { driverInstalled: true, winCoreCompatible: false } };
+  }
   if (["mac2", "safari", "xcuitest"].includes(driver)) yield { summary: { macHost: false } };
   if (["mac2", "xcuitest"].includes(driver)) yield { xcode: { checks: { license: failed } } };
   const browser = { chromium: "supportedBrowserFound", gecko: "firefoxAvailable", safari: "safaridriverOk" }[driver];

@@ -27,6 +27,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - Gecko setup: `skills/setup-gecko/SKILL.md`
 - Mac2 setup: `skills/setup-mac2/SKILL.md`
 - Safari setup: `skills/setup-safari/SKILL.md`
+- WinCore setup: `skills/setup-wincore/SKILL.md`
 - XCUITest setup: `skills/setup-xcuitest/SKILL.md`
 - Existing Appium failures: `skills/appium-troubleshooting/SKILL.md`
 - iOS or tvOS real-device XCUITest continuation:
