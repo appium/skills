@@ -1,6 +1,6 @@
 ---
 name: appium-log-analysis
-description: Analyze supplied Appium client, server, driver and device logs to isolate a failed operation and suggest a targeted check. Use for evidence review before repair. Use paired runs for intermittent failure analysis.
+description: Use for log-only diagnosis of Appium, UiAutomator2 or XCUITest errors, including partial traces and requests to distinguish the first failure from downstream errors. Check the evidence requirements before asking for missing logs. Exclude intermittent failures requiring comparison across runs.
 metadata:
   renma.id: skill.appium-log-analysis
   renma.published-entrypoint: "true"
