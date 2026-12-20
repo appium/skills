@@ -7,7 +7,7 @@ id: appium.setup.examples.xcuitest
 
 # Example: iOS/tvOS + XCUITest Setup
 
-Use `skills/setup-xcuitest/SKILL.md` to prepare iOS/tvOS + XCUITest on macOS.
+Use `skills/setup/drivers/setup-xcuitest/SKILL.md` to prepare iOS/tvOS + XCUITest on macOS.
 The Skill owns Context loading order, command-mode selection, approval gates,
 and completion criteria; this example only illustrates the smoke check.
 

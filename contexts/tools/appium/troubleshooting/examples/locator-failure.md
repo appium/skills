@@ -9,7 +9,7 @@ id: appium.troubleshooting.examples.locator-failure
 
 Use this example when a session starts but element lookup fails.
 
-1. Load `skills/appium-troubleshooting/SKILL.md`.
+1. Load `skills/troubleshooting/appium-troubleshooting/SKILL.md`.
 2. Capture the selector strategy, selector value, page source or inspector evidence, platform, automation driver, and relevant app state.
 3. Load the matching driver profile.
 4. Load the matching locator or element lookup reference.

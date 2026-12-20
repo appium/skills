@@ -7,7 +7,7 @@ id: appium.setup.examples.chromium
 
 # Example: Desktop Chromium Setup
 
-Use `skills/setup-chromium/SKILL.md` to prepare Appium Chromium Driver for
+Use `skills/setup/drivers/setup-chromium/SKILL.md` to prepare Appium Chromium Driver for
 desktop browser automation. The Skill owns Context loading order, command-mode
 selection, approval gates, and completion criteria; this example only
 illustrates the smoke check.

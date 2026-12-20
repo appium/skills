@@ -7,7 +7,7 @@ id: appium.setup.examples.mac2
 
 # Mac2 Setup
 
-Start with `skills/setup-mac2/SKILL.md` for native macOS automation. The
+Start with `skills/setup/drivers/setup-mac2/SKILL.md` for native macOS automation. The
 following smoke commands supplement that Skill and never replace its loading,
 privacy-approval, doctor, or completion requirements.
 

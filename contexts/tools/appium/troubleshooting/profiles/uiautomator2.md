@@ -7,7 +7,7 @@ id: appium.troubleshooting.profiles.uiautomator2
 
 # UiAutomator2 Troubleshooting Profile
 
-Base skill: `skills/appium-troubleshooting/SKILL.md`
+Base skill: `skills/troubleshooting/appium-troubleshooting/SKILL.md`
 
 Use this profile when the failing session uses `appium:automationName` `UiAutomator2`.
 

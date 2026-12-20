@@ -7,7 +7,7 @@ id: appium.real-device.profiles.paid-developer
 
 # Paid Developer Signing Profile
 
-Base skill: `skills/xcuitest-real-device-config/SKILL.md`
+Base skill: `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
 Use this profile when the user has a paid Apple Developer account.
 

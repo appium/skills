@@ -17,8 +17,8 @@ metadata:
 Use this Skill for repository development readiness and repository-wide
 validation. Route Appium driver installation or doctor repair to
 `skills/setup/SKILL.md`, supported existing runtime failures to
-`skills/appium-troubleshooting/SKILL.md`, and real-device XCUITest work through
-`skills/setup-xcuitest/SKILL.md`.
+`skills/troubleshooting/appium-troubleshooting/SKILL.md`, and real-device XCUITest work through
+`skills/setup/drivers/setup-xcuitest/SKILL.md`.
 
 ## Required inputs
 

@@ -11,13 +11,13 @@ function git(root, args) {
   return result.stdout;
 }
 
-function walk(root, directory) {
+export function walkRepositoryFiles(root, directory) {
   const full = path.join(root, directory);
   if (!existsSync(full)) return [];
   return readdirSync(full, { withFileTypes: true }).flatMap((entry) => {
     const name = path.join(directory, entry.name);
     if (entry.isSymbolicLink()) return []; // Do not traverse external trees.
-    return entry.isDirectory() ? walk(root, name) : [name.replaceAll(path.sep, "/")];
+    return entry.isDirectory() ? walkRepositoryFiles(root, name) : [name.replaceAll(path.sep, "/")];
   });
 }
 
@@ -49,7 +49,7 @@ function scalar(text, key, indent = 0) {
 
 export function validateRepository(root, { all = false } = {}) {
   root = path.resolve(root);
-  const files = ["AGENTS.md", ...walk(root, "skills"), ...walk(root, "contexts"), ...walk(root, "tools")];
+  const files = ["AGENTS.md", ...["skills", "contexts", "tools"].flatMap((dir) => walkRepositoryFiles(root, dir))];
   const errors = [];
   const changed = new Set([
     ...git(root, ["diff", "HEAD", "--name-only", "-z"]).split("\0"),

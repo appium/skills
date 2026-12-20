@@ -21,15 +21,15 @@ priority, or automatic invocation.
 
 | Intended target | Child Skill |
 | --- | --- |
-| Android native or hybrid apps with UiAutomator2 | `skills/setup-uiautomator2/SKILL.md` |
-| Android native or hybrid apps with Espresso | `skills/setup-espresso/SKILL.md` |
-| Appium Flutter Driver for mobile, native desktop or web widgets | `skills/setup-flutter/SKILL.md` |
-| Chrome, Chromium, or Edge desktop browsers | `skills/setup-chromium/SKILL.md` |
-| Firefox desktop browsers | `skills/setup-gecko/SKILL.md` |
-| Native macOS apps | `skills/setup-mac2/SKILL.md` |
-| Safari on macOS | `skills/setup-safari/SKILL.md` |
-| Native Windows desktop apps (WinCore) | `skills/setup-wincore/SKILL.md` |
-| iOS or tvOS with XCUITest | `skills/setup-xcuitest/SKILL.md` |
+| Android native or hybrid apps with UiAutomator2 | `skills/setup/drivers/setup-uiautomator2/SKILL.md` |
+| Android native or hybrid apps with Espresso | `skills/setup/drivers/setup-espresso/SKILL.md` |
+| Appium Flutter Driver for mobile, native desktop or web widgets | `skills/setup/drivers/setup-flutter/SKILL.md` |
+| Chrome, Chromium, or Edge desktop browsers | `skills/setup/drivers/setup-chromium/SKILL.md` |
+| Firefox desktop browsers | `skills/setup/drivers/setup-gecko/SKILL.md` |
+| Native macOS apps | `skills/setup/drivers/setup-mac2/SKILL.md` |
+| Safari on macOS | `skills/setup/drivers/setup-safari/SKILL.md` |
+| Native Windows desktop apps (WinCore) | `skills/setup/drivers/setup-wincore/SKILL.md` |
+| iOS or tvOS with XCUITest | `skills/setup/drivers/setup-xcuitest/SKILL.md` |
 
 Prefer the Flutter route for explicit `appium-flutter-driver` or `FLUTTER` widget
 requests, including desktop and web. Flutter Integration Driver is a separate
@@ -96,9 +96,9 @@ Report the asset path and proposed wording. Leave unrelated files unchanged.
 
 - Input: `Set up Appium.` Ask which driver or drivers are needed.
 - Input: `Set up UiAutomator2.` Continue with
-  `skills/setup-uiautomator2/SKILL.md`.
+  `skills/setup/drivers/setup-uiautomator2/SKILL.md`.
 - Input: `Set up Appium for Firefox.` Infer Gecko and continue with
-  `skills/setup-gecko/SKILL.md` without asking for a driver name.
+  `skills/setup/drivers/setup-gecko/SKILL.md` without asking for a driver name.
 - Input: `Set up Appium for Android.` Ask whether UiAutomator2 or Espresso is needed.
 - Input: `Set up UiAutomator2 and XCUITest.` Continue with both selected child
   Skills and verify each independently.

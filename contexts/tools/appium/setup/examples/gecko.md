@@ -7,7 +7,7 @@ id: appium.setup.examples.gecko
 
 # Gecko Setup
 
-Use `skills/setup-gecko/SKILL.md` for the complete Firefox route. Apply the
+Use `skills/setup/drivers/setup-gecko/SKILL.md` for the complete Firefox route. Apply the
 Skill's Context, command-mode, approval, and completion rules before using the
 server smoke sequence below.
 

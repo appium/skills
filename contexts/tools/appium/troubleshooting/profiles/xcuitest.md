@@ -7,7 +7,7 @@ id: appium.troubleshooting.profiles.xcuitest
 
 # XCUITest Troubleshooting Profile
 
-Base skill: `skills/appium-troubleshooting/SKILL.md`
+Base skill: `skills/troubleshooting/appium-troubleshooting/SKILL.md`
 
 Use this profile when the failing session uses `appium:automationName` `XCUITest`.
 

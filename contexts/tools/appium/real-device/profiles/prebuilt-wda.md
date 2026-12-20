@@ -7,7 +7,7 @@ id: appium.real-device.profiles.prebuilt-wda
 
 # Prebuilt WDA Profile
 
-Base skill: `skills/xcuitest-real-device-config/SKILL.md`
+Base skill: `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
 Use this profile when the user provides or builds a signed WDA app before the Appium session.
 

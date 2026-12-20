@@ -7,7 +7,7 @@ id: appium.setup.examples.espresso
 
 # Example: Android + Espresso Setup
 
-Use `skills/setup-espresso/SKILL.md` to prepare Android + Espresso. The Skill
+Use `skills/setup/drivers/setup-espresso/SKILL.md` to prepare Android + Espresso. The Skill
 owns Context loading order, command-mode selection, approval gates, and
 completion criteria; this example only illustrates the smoke check.
 
