@@ -45,6 +45,19 @@ place of both Android launch keys. For an approved install, supply a
 server-accessible `appium:app` matching the target. Preserving data does
 not guarantee a fresh launch or a particular starting screen.
 
+For a newly started server, bound the wait for GET `/status` to return
+`value.ready` before creating a session. While drivers are loading, check
+the owned process and startup log before treating a refused connection as
+a configuration failure. Do not start a second server on retry.
+
+UiAutomator2 may skip launch when noReset is true and the app process
+already exists in the background. If the launcher is still foreground,
+check the server's launch decision and `mobile: queryAppState` for the
+intended appId. If state is 3 (background) and activation is authorized,
+use `mobile: activateApp` with that appId once. Recheck current package
+and a screen-specific marker within a deadline. Preserve the original
+launch failure in the report. Activation does not verify a cold start.
+
 Use value.sessionId and value.capabilities from the response. On an
 ambiguous create timeout, check the server log for that attempt before
 retrying. Never sweep all sessions.
