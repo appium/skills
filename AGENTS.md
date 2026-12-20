@@ -20,6 +20,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 
 - Repository development readiness: `skills/development/prepare-development-environment/SKILL.md`
 - Appium setup selection: `skills/setup/SKILL.md`
+- Appium MCP client and server setup: `skills/setup/integrations/setup-appium-mcp/SKILL.md`
 - Optional Android CLI bootstrap or native UI comparison: `skills/utilities/android-cli/SKILL.md`
 - UiAutomator2 setup: `skills/setup/drivers/setup-uiautomator2/SKILL.md`
 - Espresso setup: `skills/setup/drivers/setup-espresso/SKILL.md`
@@ -50,7 +51,9 @@ Keep a Context separate when it provides a meaningful selective-loading boundary
 
 ## Preflight
 
-Before executing a skill, confirm the target platform, Appium driver, command mode (`appium` or `npx appium`), host OS, available permissions, relevant devices or simulators, and whether the user requested optional dependencies. Identify the exact skill files, canonical `contexts/` assets, `tools/` helper scripts, profiles, references, examples, and verification commands that apply before making environment changes.
+For Appium MCP registration, confirm the MCP host, client, transport and scope. Device and standalone driver checks apply only to separately requested backend setup.
+
+For driver setup, confirm the target platform, Appium driver, command mode (`appium` or `npx appium`), host OS, available permissions, relevant devices or simulators, and whether the user requested optional dependencies. Identify the exact skill files, canonical `contexts/` assets, `tools/` helper scripts, profiles, references, examples, and verification commands that apply before making environment changes.
 
 ## Execution Rules
 

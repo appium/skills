@@ -72,7 +72,8 @@ const skills = new Map();
 for (const file of walkRepositoryFiles(fileURLToPath(root), "skills")) {
   if (!file.endsWith("/SKILL.md")) continue;
   const name = file.split("/").at(-2);
-  if (!name.startsWith("setup-") && name !== "appium-troubleshooting") continue;
+  // Integration skills also use setup-* names but have no driver doctor guidance.
+  if (!file.startsWith("skills/setup/drivers/") && name !== "appium-troubleshooting") continue;
   assert.ok(!skills.has(name), `Duplicate skill: ${name}`);
   skills.set(name, file);
 }

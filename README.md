@@ -11,7 +11,7 @@ Each workflow includes or delegates to a self-improvement prompt in the loaded c
 ## Available Skills
 
 Skills are grouped by workflow. Start at [setup](skills/setup/SKILL.md) for
-driver selection. Each directory under `skills/setup/drivers/` contains an
+driver or integration selection. Each directory under `skills/setup/drivers/` contains an
 independently callable Skill. Configuration, troubleshooting, utilities and
 development have their own groups.
 
@@ -22,7 +22,8 @@ available for shared references and tools.
 
 | Skill | Description |
 |---|---|
-| [setup](skills/setup/SKILL.md) | Selects and coordinates the exact driver-specific setup Skills requested by the user |
+| [setup](skills/setup/SKILL.md) | Selects Appium MCP or driver setup workflows |
+| [setup-appium-mcp](skills/setup/integrations/setup-appium-mcp/SKILL.md) | Configures Appium MCP on Windows, macOS or Linux and verifies tool discovery |
 | [android-cli](skills/utilities/android-cli/SKILL.md) | Bootstraps missing SDK tools or compares native UI with Android CLI on a separate test run |
 | [setup-uiautomator2](skills/setup/drivers/setup-uiautomator2/SKILL.md) | Prepares and verifies Appium UiAutomator2 and Android prerequisites |
 | [setup-espresso](skills/setup/drivers/setup-espresso/SKILL.md) | Prepares and verifies Appium Espresso and Android prerequisites |

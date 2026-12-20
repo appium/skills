@@ -1,10 +1,10 @@
 ---
 name: setup
-description: Route and coordinate one or more Appium driver setup requests by handing UiAutomator2, Espresso, Flutter, Chromium, Gecko, Mac2, Safari, WinCore, or XCUITest to its dedicated setup Skill and collecting multi-driver completion. Use for Appium setup requests with no driver, one named driver, or multiple named drivers. Do not perform driver-specific setup in this Skill; select the exact child Skill and hand off. Do not use for an existing failing session or command; use appium-troubleshooting instead.
+description: Route Appium MCP setup to setup-appium-mcp. Coordinate Appium driver setup requests by handing UiAutomator2, Espresso, Flutter, Chromium, Gecko, Mac2, Safari, WinCore, or XCUITest to its dedicated setup Skill and collecting multi-driver completion. Use for Appium setup requests with no driver, one named driver, or multiple named drivers. Do not perform driver-specific setup in this Skill; select the exact child Skill and hand off. Do not use for an existing failing session or command; use appium-troubleshooting instead.
 metadata:
   renma.id: skill.setup
   renma.published-entrypoint: "true"
-  renma.continues-with: '["skill.setup-uiautomator2","skill.setup-espresso","skill.setup-flutter","skill.setup-chromium","skill.setup-gecko","skill.setup-mac2","skill.setup-safari","skill.setup-wincore","skill.setup-xcuitest"]'
+  renma.continues-with: '["skill.setup-appium-mcp","skill.setup-uiautomator2","skill.setup-espresso","skill.setup-flutter","skill.setup-chromium","skill.setup-gecko","skill.setup-mac2","skill.setup-safari","skill.setup-wincore","skill.setup-xcuitest"]'
   renma.title: Appium Setup Selection Workflow
   renma.owner: appium
   renma.tags: '["setup","routing","multi-driver"]'
@@ -14,6 +14,12 @@ metadata:
 # Appium Setup Selection Workflow
 
 ## Setup routing and selection
+
+For Appium MCP or `appium-mcp` requests, hand off to
+`skills/setup/integrations/setup-appium-mcp/SKILL.md` first. For MCP alone, use its
+client and transport inputs and completion checks. Embedded Android and iOS
+use bundled drivers. Apply the following driver workflow only when the user
+also requests standalone driver setup.
 
 Select only the drivers named by the user or uniquely implied by their target.
 Treat each `renma.continues-with` item as a possible child Skill, not as execution order,
@@ -94,6 +100,7 @@ Report the asset path and proposed wording. Leave unrelated files unchanged.
 
 ## Evidence
 
+- Input: `Connect Appium MCP to Codex for Android.` Select only `setup-appium-mcp`.
 - Input: `Set up Appium.` Ask which driver or drivers are needed.
 - Input: `Set up UiAutomator2.` Continue with
   `skills/setup/drivers/setup-uiautomator2/SKILL.md`.
