@@ -1,6 +1,6 @@
 ---
 name: appium-inspect
-description: Inspect a running Appium screen or supplied source to identify elements and verify candidate locators for Android, iOS or WebView. Use for read-only discovery. Route failing existing lookups to appium-troubleshooting.
+description: Use for Appium locator discovery on Android, iOS or WebView, including requests to suggest a stable selector from page source or find a unique element without tapping it. Consult the inspection steps before requesting missing XML or inspecting a live screen. Route existing lookup failures to appium-troubleshooting.
 metadata:
   renma.id: skill.appium-inspect
   renma.published-entrypoint: "true"
