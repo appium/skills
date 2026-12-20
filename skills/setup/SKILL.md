@@ -1,10 +1,10 @@
 ---
 name: setup
-description: Route and coordinate one or more Appium driver setup requests by handing UiAutomator2, Espresso, Chromium, Gecko, Mac2, Safari, WinCore, or XCUITest to its dedicated setup Skill and collecting multi-driver completion. Use for Appium setup requests with no driver, one named driver, or multiple named drivers. Do not perform driver-specific setup in this Skill; select the exact child Skill and hand off. Do not use for an existing failing session or command; use appium-troubleshooting instead.
+description: Route and coordinate one or more Appium driver setup requests by handing UiAutomator2, Espresso, Flutter, Chromium, Gecko, Mac2, Safari, WinCore, or XCUITest to its dedicated setup Skill and collecting multi-driver completion. Use for Appium setup requests with no driver, one named driver, or multiple named drivers. Do not perform driver-specific setup in this Skill; select the exact child Skill and hand off. Do not use for an existing failing session or command; use appium-troubleshooting instead.
 metadata:
   renma.id: skill.setup
   renma.published-entrypoint: "true"
-  renma.continues-with: '["skill.setup-uiautomator2","skill.setup-espresso","skill.setup-chromium","skill.setup-gecko","skill.setup-mac2","skill.setup-safari","skill.setup-wincore","skill.setup-xcuitest"]'
+  renma.continues-with: '["skill.setup-uiautomator2","skill.setup-espresso","skill.setup-flutter","skill.setup-chromium","skill.setup-gecko","skill.setup-mac2","skill.setup-safari","skill.setup-wincore","skill.setup-xcuitest"]'
   renma.title: Appium Setup Selection Workflow
   renma.owner: appium
   renma.tags: '["setup","routing","multi-driver"]'
@@ -23,12 +23,18 @@ priority, or automatic invocation.
 | --- | --- |
 | Android native or hybrid apps with UiAutomator2 | `skills/setup-uiautomator2/SKILL.md` |
 | Android native or hybrid apps with Espresso | `skills/setup-espresso/SKILL.md` |
+| Appium Flutter Driver for mobile, native desktop or web widgets | `skills/setup-flutter/SKILL.md` |
 | Chrome, Chromium, or Edge desktop browsers | `skills/setup-chromium/SKILL.md` |
 | Firefox desktop browsers | `skills/setup-gecko/SKILL.md` |
 | Native macOS apps | `skills/setup-mac2/SKILL.md` |
 | Safari on macOS | `skills/setup-safari/SKILL.md` |
 | Native Windows desktop apps (WinCore) | `skills/setup-wincore/SKILL.md` |
 | iOS or tvOS with XCUITest | `skills/setup-xcuitest/SKILL.md` |
+
+Prefer the Flutter route for explicit `appium-flutter-driver` or `FLUTTER` widget
+requests, including desktop and web. Flutter Integration Driver is a separate
+package outside this route. For release-only mobile apps using accessibility,
+select UiAutomator2 or XCUITest. Clarify ambiguous Flutter targets.
 
 Route by target, not host OS. For explicit WinAppDriver or legacy Windows driver
 requests, clarify migration intent before selecting WinCore.

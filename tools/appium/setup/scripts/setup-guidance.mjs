@@ -7,6 +7,7 @@ const android = "contexts/platform/android";
 const driverReferences = {
   chromium: "driver-validation",
   espresso: "driver-install",
+  flutter: "decision-logic",
   gecko: "driver-validation",
   mac2: "driver-doctor",
   safari: "driver-install",
@@ -43,6 +44,9 @@ function nextStep(driver, { summary, appium, android: androidReport, xcode }) {
 
   const reference = `${setup}/references/${driver}/${driver}`;
   const driverContext = `${reference}-${driverReferences[driver]}.md`;
+  if (driver === "flutter" && summary.hostSupported === false) {
+    return guidance("check-flutter-host", "Select a supported host for this Flutter target.", driverContext, "host");
+  }
   if (summary.windowsHost === false) {
     return guidance("require-windows", "Run Appium on the Windows desktop hosting the target app.",
       driverContext, "host");
@@ -92,6 +96,14 @@ function nextStep(driver, { summary, appium, android: androidReport, xcode }) {
   if (!summary.driverInstalled) {
     return guidance("check-driver", "Confirm the driver is absent before installing it.",
       driverContext, "driver-list", "doctor");
+  }
+  if (driver === "flutter" && summary.driverCompatible === false) {
+    return guidance("check-driver-version", "Check Flutter driver support for this target and Appium version.",
+      driverContext, "appium", "driver-list", "doctor");
+  }
+  if (driver === "flutter" && summary.webDriverOk === false) {
+    return guidance("check-webdriver", "Verify the absolute path to the matching browser driver.",
+      driverContext, "browser");
   }
   if (summary.winCoreCompatible === false) {
     return guidance("check-driver-version", "Verify WinCore compatibility with the selected Appium version.",

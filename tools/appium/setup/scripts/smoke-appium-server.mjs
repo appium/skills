@@ -9,7 +9,7 @@ import { reportingOptions, writeReport } from "./reporting.mjs";
 import { smokeChromiumSession } from "./smoke-chromium-session.mjs";
 import { spawnWindowsJob } from "./windows-job.mjs";
 
-const drivers = new Set(["uiautomator2", "espresso", "chromium", "gecko", "mac2", "safari", "wincore", "xcuitest"]);
+const drivers = new Set(["uiautomator2", "espresso", "flutter", "chromium", "gecko", "mac2", "safari", "wincore", "xcuitest"]);
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function serverCommand(mode, cwd = process.cwd()) {

@@ -14,6 +14,7 @@ export function run(command, args = [], options = {}) {
   try { invocation = commandInvocation(command, args); }
   catch (error) { return { command: [command, ...args].join(" "), ok: false, status: null, stdout: "", stderr: "", error: error.message }; }
   const result = spawnSync(invocation.executable, invocation.args, {
+    env: options.env,
     encoding: "utf8",
     timeout: options.timeout ?? 15000,
     maxBuffer: options.maxBuffer ?? 8 * 1024 * 1024,
@@ -155,12 +156,13 @@ export function appiumDriverChecks(driverName, options = {}) {
   const driverList = driverListJson.ok
     ? driverListJson
     : runAppium(appiumCommand, ["driver", "list", "--installed"], { timeout: 20000 });
-  const doctor = runAppium(appiumCommand, ["driver", "doctor", driverName], {
+  const doctor = options.skipDoctor ? null : runAppium(appiumCommand, ["driver", "doctor", driverName], {
+    env: options.doctorEnv,
     timeout: options.doctorTimeout ?? 60000,
   });
   const version = parseDriverVersion(driverList.stdout, driverName);
   const installed = driverList.ok && driverInstalled(driverList.stdout, driverName);
-  const doctorStatus = driverDoctorStatus(doctor);
+  const doctorStatus = doctor && driverDoctorStatus(doctor);
 
   return {
     appiumMode: appiumCommand.mode,
@@ -173,6 +175,7 @@ export function appiumDriverChecks(driverName, options = {}) {
       appiumMajor !== null &&
       appiumMajor >= 3 &&
       installed &&
+      doctor !== null &&
       doctor.ok &&
       doctorStatus.requiredOk,
     checks: {

@@ -16,6 +16,7 @@ Each workflow includes or delegates to a self-improvement prompt in the loaded c
 | [android-cli](skills/android-cli/SKILL.md) | Bootstraps missing SDK tools or compares native UI with Android CLI on a separate test run |
 | [setup-uiautomator2](skills/setup-uiautomator2/SKILL.md) | Prepares and verifies Appium UiAutomator2 and Android prerequisites |
 | [setup-espresso](skills/setup-espresso/SKILL.md) | Prepares and verifies Appium Espresso and Android prerequisites |
+| [setup-flutter](skills/setup-flutter/SKILL.md) | Prepares Appium Flutter Driver for Android, iOS, native macOS and Windows, and Flutter web in desktop Chrome or Windows Edge |
 | [setup-chromium](skills/setup-chromium/SKILL.md) | Prepares and verifies Appium Chromium and a desktop Chromium browser |
 | [setup-gecko](skills/setup-gecko/SKILL.md) | Prepares and verifies Appium Gecko and Firefox |
 | [setup-mac2](skills/setup-mac2/SKILL.md) | Prepares and verifies Appium Mac2 on macOS |
