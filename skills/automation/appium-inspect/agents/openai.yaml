@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium Screen Inspection"
+  short_description: "Find and verify locators on a running app screen"
+  default_prompt: "Use $appium-inspect to find a unique locator for the Save button on this screen."

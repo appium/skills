@@ -21,8 +21,11 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - Repository development readiness: `skills/development/prepare-development-environment/SKILL.md`
 - Appium Test Generation: `skills/automation/appium-test-generation/SKILL.md`
 - Appium setup selection: `skills/setup/SKILL.md`
+- Appium UI Automation: `skills/automation/appium-automation/SKILL.md`
 - Appium MCP client and server setup: `skills/setup/integrations/setup-appium-mcp/SKILL.md`
+- Appium Screen Inspection: `skills/automation/appium-inspect/SKILL.md`
 - Optional Android CLI bootstrap or native UI comparison: `skills/utilities/android-cli/SKILL.md`
+- Appium App Inspection: `skills/utilities/appium-app-inspection/SKILL.md`
 - UiAutomator2 setup: `skills/setup/drivers/setup-uiautomator2/SKILL.md`
 - Espresso setup: `skills/setup/drivers/setup-espresso/SKILL.md`
 - Flutter setup: `skills/setup/drivers/setup-flutter/SKILL.md`
@@ -31,8 +34,11 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - Mac2 setup: `skills/setup/drivers/setup-mac2/SKILL.md`
 - Safari setup: `skills/setup/drivers/setup-safari/SKILL.md`
 - WinCore setup: `skills/setup/drivers/setup-wincore/SKILL.md`
+- Appium Session Validation: `skills/automation/appium-session-validation/SKILL.md`
 - XCUITest setup: `skills/setup/drivers/setup-xcuitest/SKILL.md`
+- Appium Log Analysis: `skills/troubleshooting/appium-log-analysis/SKILL.md`
 - Existing Appium failures: `skills/troubleshooting/appium-troubleshooting/SKILL.md`
+- Appium Flaky Test Analysis: `skills/troubleshooting/appium-flaky-test-analysis/SKILL.md`
 - iOS or tvOS real-device XCUITest continuation:
   `skills/configuration/xcuitest-real-device-config/SKILL.md`
 

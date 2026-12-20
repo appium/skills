@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium Flaky Test Analysis"
+  short_description: "Compare passing and failing mobile test attempts"
+  default_prompt: "Use $appium-flaky-test-analysis to compare these passing and failing runs and isolate the first divergence."

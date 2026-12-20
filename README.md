@@ -24,8 +24,11 @@ available for shared references and tools.
 | Skill | Description |
 |---|---|
 | [setup](skills/setup/SKILL.md) | Selects Appium MCP or driver setup workflows |
+| [appium-automation](skills/automation/appium-automation/SKILL.md) | Performs a bounded mobile task and checks the resulting UI state |
 | [setup-appium-mcp](skills/setup/integrations/setup-appium-mcp/SKILL.md) | Configures Appium MCP on Windows, macOS or Linux and verifies tool discovery |
+| [appium-inspect](skills/automation/appium-inspect/SKILL.md) | Compares locator candidates on the current screen and verifies match identity |
 | [android-cli](skills/utilities/android-cli/SKILL.md) | Bootstraps missing SDK tools or compares native UI with Android CLI on a separate test run |
+| [appium-app-inspection](skills/utilities/appium-app-inspection/SKILL.md) | Checks mobile packages against a target without installing or launching them |
 | [setup-uiautomator2](skills/setup/drivers/setup-uiautomator2/SKILL.md) | Prepares and verifies Appium UiAutomator2 and Android prerequisites |
 | [setup-espresso](skills/setup/drivers/setup-espresso/SKILL.md) | Prepares and verifies Appium Espresso and Android prerequisites |
 | [setup-flutter](skills/setup/drivers/setup-flutter/SKILL.md) | Prepares Appium Flutter Driver for Android, iOS, native macOS and Windows, and Flutter web in desktop Chrome or Windows Edge |
@@ -35,8 +38,11 @@ available for shared references and tools.
 | [setup-safari](skills/setup/drivers/setup-safari/SKILL.md) | Prepares and verifies Appium Safari on macOS |
 | [setup-wincore](skills/setup/drivers/setup-wincore/SKILL.md) | Prepares and verifies Appium WinCore for native Windows desktop apps |
 | [setup-xcuitest](skills/setup/drivers/setup-xcuitest/SKILL.md) | Prepares and verifies shared Appium XCUITest prerequisites and continues to real-device configuration when applicable |
+| [appium-session-validation](skills/automation/appium-session-validation/SKILL.md) | Verifies mobile session creation, app identity, element lookup and cleanup |
 | [prepare-development-environment](skills/development/prepare-development-environment/SKILL.md) | Prepares this repository for local development and validation by checking Git, Node, npm, helper scripts, Skill structure, repository-local paths, and JavaScript syntax |
+| [appium-log-analysis](skills/troubleshooting/appium-log-analysis/SKILL.md) | Traces a failing command across logs and separates the cause from cleanup errors |
 | [appium-troubleshooting](skills/troubleshooting/appium-troubleshooting/SKILL.md) | Diagnoses implemented UiAutomator2 startup, transport, and locator failures, Espresso server-build, Compose, startup, subdriver, and locator failures, or XCUITest WDA, startup, device-state, and element-lookup failures, re-checking the smallest reproduction after each fix |
+| [appium-flaky-test-analysis](skills/troubleshooting/appium-flaky-test-analysis/SKILL.md) | Compares intermittent failures against passing attempts and checks a focused change |
 | [xcuitest-real-device-config](skills/configuration/xcuitest-real-device-config/SKILL.md) | Continues from XCUITest setup to prepare a real iOS/tvOS device |
 
 ## Reliable Execution Notes

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium UI Automation"
+  short_description: "Run a mobile task and verify each screen transition"
+  default_prompt: "Use $appium-automation to navigate to notification settings and report the current state without changing it."
