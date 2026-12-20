@@ -14,6 +14,13 @@ references into stable queries. Never persist session IDs or element
 handles. For a new fixture ensure teardown runs on assertion failure and
 only quits a session it owns. Restore temporary context changes in cleanup.
 
+When borrowing a warm session, assert the starting screen before the first
+mutation. If setup owns navigation, restore the baseline there and verify
+it. Otherwise fail with the observed precondition and keep the borrowed
+session open. For tab changes, check the destination title and a unique
+content marker. A persistent navigation label can be present on both
+screens. If teardown also fails, retain the original assertion failure.
+
 Example for a Python pytest project with a driver fixture and verified
 Android resource IDs. The fixture opens the search screen with an empty
 query and no results, and the test catalog contains one matching item.
