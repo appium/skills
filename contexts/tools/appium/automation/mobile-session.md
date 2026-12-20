@@ -12,6 +12,16 @@ Resolve every route relative to the configured Appium base path. Keep the
 device identifier, authentication and app data out of shared transcripts.
 Use bounded request timeouts and inspect both HTTP status and W3C errors.
 
+Before POST, verify target availability on the driver host. A passing doctor
+check can coexist with zero attached devices. For a local Android session,
+run `adb devices -l` against the driver's ADB server. Require the selected
+serial in state `device`. For a physical target confirm the model and check
+`adb -s <serial> shell getprop ro.kernel.qemu` (1 indicates an emulator).
+If the list is empty, offline or unauthorized, report the target as blocked
+and recheck after connection or authorization. Do not fall back to another
+device. For a remote provider rely on its inventory or allocation contract
+instead of the client machine's ADB list.
+
 For an installed Android test app, adapt this POST to `/session`. Replace
 every placeholder locally. Confirm noReset is appropriate for the test.
 

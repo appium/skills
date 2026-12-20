@@ -26,6 +26,7 @@ ambiguity before creating a session. Never replace an existing session.
    prerequisites. Reuse an existing server when specified. Record ownership
    of any server started for this check. A ready status proves reachability only.
 2. Load `contexts/tools/appium/capabilities.md` and `contexts/tools/appium/automation/mobile-session.md`.
+   Check target availability separately from driver readiness before POST.
    Use the project's client or the documented protocol sequence. Record
    the new session ID privately immediately after creation.
 3. Verify the returned platform and driver, foreground app and expected
