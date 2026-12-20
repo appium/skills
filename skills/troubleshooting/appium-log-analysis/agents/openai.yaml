@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium Log Analysis"
+  short_description: "Trace a failed Appium command across local logs"
+  default_prompt: "Use $appium-log-analysis to identify the first causal error in these Appium logs and suggest a focused check."
