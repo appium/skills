@@ -24,6 +24,7 @@ available for shared references and tools.
 |---|---|
 | [setup](skills/setup/SKILL.md) | Selects Appium MCP or driver setup workflows |
 | [setup-appium-mcp](skills/setup/integrations/setup-appium-mcp/SKILL.md) | Configures Appium MCP on Windows, macOS or Linux and verifies tool discovery |
+| [appium-inspect](skills/automation/appium-inspect/SKILL.md) | Compares locator candidates on the current screen and verifies match identity |
 | [android-cli](skills/utilities/android-cli/SKILL.md) | Bootstraps missing SDK tools or compares native UI with Android CLI on a separate test run |
 | [appium-app-inspection](skills/utilities/appium-app-inspection/SKILL.md) | Checks mobile packages against a target without installing or launching them |
 | [setup-uiautomator2](skills/setup/drivers/setup-uiautomator2/SKILL.md) | Prepares and verifies Appium UiAutomator2 and Android prerequisites |
