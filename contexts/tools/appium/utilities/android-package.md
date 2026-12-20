@@ -15,7 +15,24 @@ aapt2 dump badging "$apk"
 apksigner verify --verbose "$apk"
 ```
 
-Record package name, sdkVersion, launchable-activity (including aliases),
+If either command is missing from PATH, check the selected SDK's
+`build-tools` directory before proposing installation. Choose an installed
+version containing both tools. For example, in Windows PowerShell with
+Build Tools 36.0.0 installed and $apk set to the full APK path:
+
+```powershell
+Get-ChildItem "$env:ANDROID_HOME/build-tools" -Directory -Name
+$bt = "$env:ANDROID_HOME/build-tools/36.0.0"
+& "$bt/aapt2.exe" dump badging "$apk"
+& "$bt/apksigner.bat" verify --verbose "$apk"
+```
+
+Check each command's exit status before interpreting its output. Individual
+signature schemes can be false even when overall verification succeeds.
+
+Read the minimum API from minSdkVersion or sdkVersion. If unclear, use
+`apkanalyzer manifest min-sdk "$apk"`. Do not substitute the compile or
+target SDK. Record package name, launchable-activity (including aliases),
 native-code and required features. Compare API levels numerically. For
 native libraries require an ABI intersection with the device. A missing
 native-code line alone cannot establish compatibility. Check lib entries
