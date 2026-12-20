@@ -15,6 +15,12 @@ likely stable candidate and the relevant ambiguity when duplicates exist.
   strategy or content-desc with accessibility id. A text label is
   locale-sensitive. Repeated RecyclerView children often share IDs.
   Find the intended row first, then query within it.
+  For tab navigation compare the clickable container with its child
+  label. The selected and unselected labels can have different resource
+  IDs shared by multiple tabs. Prefer a verified unique tab ID. Check
+  content description and bounds on both reads. If a system dialog owns
+  the source, report that obstruction before rejecting the app locator.
+
 - XCUITest native. Try an accessibility identifier. A name derived from
   label can change with localization. For duplicates, narrow by type and
   stable attributes with an iOS predicate or a scoped class chain. Check
