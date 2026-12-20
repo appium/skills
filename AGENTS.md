@@ -31,6 +31,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - Mac2 setup: `skills/setup/drivers/setup-mac2/SKILL.md`
 - Safari setup: `skills/setup/drivers/setup-safari/SKILL.md`
 - WinCore setup: `skills/setup/drivers/setup-wincore/SKILL.md`
+- Appium Session Validation: `skills/automation/appium-session-validation/SKILL.md`
 - XCUITest setup: `skills/setup/drivers/setup-xcuitest/SKILL.md`
 - Existing Appium failures: `skills/troubleshooting/appium-troubleshooting/SKILL.md`
 - iOS or tvOS real-device XCUITest continuation:

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium Session Validation"
+  short_description: "Verify a mobile session from launch through cleanup"
+  default_prompt: "Use $appium-session-validation to verify that my mobile app opens and a known element can be found."
