@@ -37,6 +37,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - XCUITest setup: `skills/setup/drivers/setup-xcuitest/SKILL.md`
 - Appium Log Analysis: `skills/troubleshooting/appium-log-analysis/SKILL.md`
 - Existing Appium failures: `skills/troubleshooting/appium-troubleshooting/SKILL.md`
+- Appium Flaky Test Analysis: `skills/troubleshooting/appium-flaky-test-analysis/SKILL.md`
 - iOS or tvOS real-device XCUITest continuation:
   `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
