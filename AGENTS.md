@@ -19,6 +19,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 ## Skill Entrypoints
 
 - Repository development readiness: `skills/development/prepare-development-environment/SKILL.md`
+- Appium Test Generation: `skills/automation/appium-test-generation/SKILL.md`
 - Appium setup selection: `skills/setup/SKILL.md`
 - Appium MCP client and server setup: `skills/setup/integrations/setup-appium-mcp/SKILL.md`
 - Optional Android CLI bootstrap or native UI comparison: `skills/utilities/android-cli/SKILL.md`

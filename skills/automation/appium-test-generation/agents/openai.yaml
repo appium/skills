@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium Test Generation"
+  short_description: "Turn a mobile workflow into a replayable Appium test"
+  default_prompt: "Use $appium-test-generation to turn this search flow into a test in my existing client project and replay it."

@@ -10,6 +10,7 @@ Each workflow includes or delegates to a self-improvement prompt in the loaded c
 
 ## Available Skills
 
+| [appium-test-generation](skills/automation/appium-test-generation/SKILL.md) | Turns observed mobile steps into a client test with assertions and replay evidence |
 Skills are grouped by workflow. Start at [setup](skills/setup/SKILL.md) for
 driver or integration selection. Each directory under `skills/setup/drivers/` contains an
 independently callable Skill. Configuration, troubleshooting, utilities and
