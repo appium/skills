@@ -1,0 +1,37 @@
+---
+security_profile: appium-local-workflows
+owner: appium
+id: appium.automation.action-verification
+name: action-verification
+description: "Verify a mobile action before proceeding"
+---
+
+# Verify a mobile action before proceeding
+
+Use a baseline and a specific postcondition. Poll fresh observations up to
+the scenario deadline. A successful command response alone is insufficient.
+Avoid replaying a mutation while waiting for the UI to settle.
+
+| Action | Check before continuing |
+|---|---|
+| Open a screen | Expected title and a control specific to that screen appear |
+| Toggle a switch | Read selected or checked state against the requested value |
+| Clear a field | Distinguish empty content from a placeholder or fixed formatter prefix |
+| Enter text | Compare normalized content or an independent validation indicator for masked fields |
+| Scroll | Compare first and last visible row identities within the same container |
+| Switch context | Verify active context and a known native or HTML marker |
+| Submit | Confirm a receipt or other unique completion state without resubmission |
+
+For a partly covered field, check focus, keyboard and overlays before
+clearing. If old content remains, stop before appending replacement text.
+Do not expose protected input to verify it.
+
+For scrolling, choose a finite gesture budget before starting. Stop on
+a repeated viewport, end marker or found target. Reacquire the target
+after movement. For native to web transitions, locate the intended window
+again and discard handles from the previous context.
+
+After a timeout distinguish an unchanged state, a delayed success and an
+unknown outcome. Retry only a safe repeatable action after identifying a
+changed condition. For an uncertain submission report what can be verified
+from the current screen and request direction before any resubmission.

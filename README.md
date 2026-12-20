@@ -23,6 +23,7 @@ available for shared references and tools.
 | Skill | Description |
 |---|---|
 | [setup](skills/setup/SKILL.md) | Selects Appium MCP or driver setup workflows |
+| [appium-automation](skills/automation/appium-automation/SKILL.md) | Performs a bounded mobile task and checks the resulting UI state |
 | [setup-appium-mcp](skills/setup/integrations/setup-appium-mcp/SKILL.md) | Configures Appium MCP on Windows, macOS or Linux and verifies tool discovery |
 | [android-cli](skills/utilities/android-cli/SKILL.md) | Bootstraps missing SDK tools or compares native UI with Android CLI on a separate test run |
 | [setup-uiautomator2](skills/setup/drivers/setup-uiautomator2/SKILL.md) | Prepares and verifies Appium UiAutomator2 and Android prerequisites |

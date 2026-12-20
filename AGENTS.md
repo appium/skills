@@ -20,6 +20,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 
 - Repository development readiness: `skills/development/prepare-development-environment/SKILL.md`
 - Appium setup selection: `skills/setup/SKILL.md`
+- Appium UI Automation: `skills/automation/appium-automation/SKILL.md`
 - Appium MCP client and server setup: `skills/setup/integrations/setup-appium-mcp/SKILL.md`
 - Optional Android CLI bootstrap or native UI comparison: `skills/utilities/android-cli/SKILL.md`
 - UiAutomator2 setup: `skills/setup/drivers/setup-uiautomator2/SKILL.md`
