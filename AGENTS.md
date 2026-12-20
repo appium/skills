@@ -18,21 +18,21 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 
 ## Skill Entrypoints
 
-- Repository development readiness: `skills/prepare-development-environment/SKILL.md`
+- Repository development readiness: `skills/development/prepare-development-environment/SKILL.md`
 - Appium setup selection: `skills/setup/SKILL.md`
-- Optional Android CLI bootstrap or native UI comparison: `skills/android-cli/SKILL.md`
-- UiAutomator2 setup: `skills/setup-uiautomator2/SKILL.md`
-- Espresso setup: `skills/setup-espresso/SKILL.md`
-- Flutter setup: `skills/setup-flutter/SKILL.md`
-- Chromium setup: `skills/setup-chromium/SKILL.md`
-- Gecko setup: `skills/setup-gecko/SKILL.md`
-- Mac2 setup: `skills/setup-mac2/SKILL.md`
-- Safari setup: `skills/setup-safari/SKILL.md`
-- WinCore setup: `skills/setup-wincore/SKILL.md`
-- XCUITest setup: `skills/setup-xcuitest/SKILL.md`
-- Existing Appium failures: `skills/appium-troubleshooting/SKILL.md`
+- Optional Android CLI bootstrap or native UI comparison: `skills/utilities/android-cli/SKILL.md`
+- UiAutomator2 setup: `skills/setup/drivers/setup-uiautomator2/SKILL.md`
+- Espresso setup: `skills/setup/drivers/setup-espresso/SKILL.md`
+- Flutter setup: `skills/setup/drivers/setup-flutter/SKILL.md`
+- Chromium setup: `skills/setup/drivers/setup-chromium/SKILL.md`
+- Gecko setup: `skills/setup/drivers/setup-gecko/SKILL.md`
+- Mac2 setup: `skills/setup/drivers/setup-mac2/SKILL.md`
+- Safari setup: `skills/setup/drivers/setup-safari/SKILL.md`
+- WinCore setup: `skills/setup/drivers/setup-wincore/SKILL.md`
+- XCUITest setup: `skills/setup/drivers/setup-xcuitest/SKILL.md`
+- Existing Appium failures: `skills/troubleshooting/appium-troubleshooting/SKILL.md`
 - iOS or tvOS real-device XCUITest continuation:
-  `skills/xcuitest-real-device-config/SKILL.md`
+  `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
 Each Skill is a focused workflow entry point in a repository-first architecture. The Skill owns selection, inputs, safety boundaries, workflow outline, loading decisions, and completion criteria. Reusable or selectively loaded technical guidance belongs in top-level `contexts/`; deterministic inspection or execution belongs in top-level `tools/`.
 
@@ -93,6 +93,6 @@ Use the selected skill file's explicit checklist as the completion gate.
 - Optional doctor warnings do not block completion.
 - Validate global command mode (`appium`) as the default completion path.
 - Validate local command mode (`npx appium`) only when the user explicitly requests local execution.
-- For repository validation, use `skills/prepare-development-environment/SKILL.md` and require its scope-specific completion checklist to pass.
+- For repository validation, use `skills/development/prepare-development-environment/SKILL.md` and require its scope-specific completion checklist to pass.
 - Treat Renma as optional maintainer-side authoring analysis. Run it only as a separate authoring task when the user explicitly requests Renma analysis; never make its installation, availability, or results a prerequisite for an Appium workflow.
 - Do not weaken a selected workflow's safety, readiness, or doctor gates to report success.

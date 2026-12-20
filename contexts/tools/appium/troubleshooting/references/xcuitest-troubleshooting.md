@@ -48,7 +48,7 @@ node tools/appium/troubleshooting/scripts/collect-wda-diagnostics.mjs --appium-l
   `summary.failureSignals`. Inspect only the relevant redacted excerpt in
   `diagnosticsPath` when needed. Keep the private report local.
 - Use `nextActions` and `recheck` to select the next check. Route confirmed
-  setup problems through `skills/setup-xcuitest/SKILL.md`. Signing or device
+  setup problems through `skills/setup/drivers/setup-xcuitest/SKILL.md`. Signing or device
   changes still require approval. For diagnosis only, report the proposed fix.
 - A passing collection confirms the requested inputs and any explicit probe.
   To report a fix, reproduce the original failing operation successfully.

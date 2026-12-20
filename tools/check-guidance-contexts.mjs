@@ -2,7 +2,8 @@
 // transitive composition, including the references owned by Android setup.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { walkRepositoryFiles } from "./validate-repository.mjs";
 import { fileURLToPath } from "node:url";
 import { wdaGuidance } from "./appium/troubleshooting/scripts/collect-wda-diagnostics.mjs";
 import { withSetupGuidance } from "./appium/setup/scripts/setup-guidance.mjs";
@@ -67,10 +68,18 @@ function* guidanceCases(skill) {
   }
 }
 
-const skills = readdirSync(new URL("skills/", root)).filter((name) => name.startsWith("setup-"));
-assert.ok(skills.length, "No driver setup skills found");
-for (const skill of [...skills, "appium-troubleshooting"]) {
-  const args = ["graph", ".", "--view", "composition", "--focus", `skills/${skill}/SKILL.md`, "--json"];
+const skills = new Map();
+for (const file of walkRepositoryFiles(fileURLToPath(root), "skills")) {
+  if (!file.endsWith("/SKILL.md")) continue;
+  const name = file.split("/").at(-2);
+  if (!name.startsWith("setup-") && name !== "appium-troubleshooting") continue;
+  assert.ok(!skills.has(name), `Duplicate skill: ${name}`);
+  skills.set(name, file);
+}
+assert.ok(skills.has("appium-troubleshooting"), "Missing troubleshooting skill");
+assert.ok(skills.size > 1, "No driver setup skills found");
+for (const [skill, file] of skills) {
+  const args = ["graph", ".", "--view", "composition", "--focus", file, "--json"];
   const { composition } = JSON.parse(execFileSync(process.execPath, [cli, ...args], { cwd: root, encoding: "utf8" }));
   assert.ok(composition.requiredComplete && composition.optionalComplete && composition.cycleFree,
     `${skill} has incomplete or cyclic context declarations`);

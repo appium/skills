@@ -9,8 +9,8 @@ id: appium.real-device.examples.real-device
 
 Use this repository's skills to prepare macOS + XCUITest for a real iOS or tvOS device.
 
-1. Complete `skills/setup-xcuitest/SKILL.md`.
-2. Continue to `skills/xcuitest-real-device-config/SKILL.md` only after its
+1. Complete `skills/setup/drivers/setup-xcuitest/SKILL.md`.
+2. Continue to `skills/configuration/xcuitest-real-device-config/SKILL.md` only after its
    shared setup gates pass.
 3. Follow the real-device Skill's runtime-route selection and Context loading
    instructions. This example does not override their order or approval gates.

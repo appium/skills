@@ -9,7 +9,7 @@ id: appium.troubleshooting.examples.session-startup
 
 Use this example when an Appium session fails before the first command succeeds.
 
-1. Load `skills/appium-troubleshooting/SKILL.md`.
+1. Load `skills/troubleshooting/appium-troubleshooting/SKILL.md`.
 2. Capture the exact `POST /session` capabilities and first real error.
 3. Follow the Skill's driver and symptom selection.
 4. Load the matching startup reference when available.

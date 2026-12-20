@@ -7,7 +7,7 @@ id: appium.real-device.profiles.running-wda-url
 
 # Running WDA URL Profile
 
-Base skill: `skills/xcuitest-real-device-config/SKILL.md`
+Base skill: `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
 Use this profile when the user wants Appium to attach to an already running WDA.
 

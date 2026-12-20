@@ -18,8 +18,8 @@ metadata:
 This workflow covers real iOS or tvOS trust, Developer Mode, signing,
 provisioning, WebDriverAgent installation, prebuilt or preinstalled WDA, and
 use of a running WDA endpoint. Enter only from
-`skills/setup-xcuitest/SKILL.md` after its shared prerequisite gates pass. Use
-`skills/appium-troubleshooting/SKILL.md` as a new published entrypoint for
+`skills/setup/drivers/setup-xcuitest/SKILL.md` after its shared prerequisite gates pass. Use
+`skills/troubleshooting/appium-troubleshooting/SKILL.md` as a new published entrypoint for
 later runtime failures outside real-device signing or WDA deployment, not as a
 continuation owned by this workflow.
 
@@ -29,7 +29,7 @@ Confirm the iOS or tvOS device, global `appium` or explicitly requested local `n
 
 ## Workflow outline
 
-1. Confirm the handoff evidence from `skills/setup-xcuitest/SKILL.md`, then
+1. Confirm the handoff evidence from `skills/setup/drivers/setup-xcuitest/SKILL.md`, then
    load `contexts/tools/appium/real-device/xcuitest-readiness.md`. If the shared
    XCUITest prerequisite evidence is missing or failing, stop this continuation
    and report the setup blocker.

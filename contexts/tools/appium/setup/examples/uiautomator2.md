@@ -7,7 +7,7 @@ id: appium.setup.examples.uiautomator2
 
 # Example: Android + UiAutomator2 Setup
 
-Use `skills/setup-uiautomator2/SKILL.md` to prepare Android + UiAutomator2.
+Use `skills/setup/drivers/setup-uiautomator2/SKILL.md` to prepare Android + UiAutomator2.
 The Skill owns Context loading order, command-mode selection, approval gates,
 and completion criteria; this example only illustrates the smoke check.
 

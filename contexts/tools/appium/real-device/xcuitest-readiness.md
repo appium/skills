@@ -10,7 +10,7 @@ status: stable
 
 Reusable readiness contract for real iOS or tvOS devices under Appium XCUITest.
 
-Require passing handoff evidence from `skills/setup-xcuitest/SKILL.md`, confirm
+Require passing handoff evidence from `skills/setup/drivers/setup-xcuitest/SKILL.md`, confirm
 the host is macOS, and select the WDA runtime route before changing anything.
 Select a free Apple ID, paid Apple Developer, or enterprise signing profile
 only when the route will build, sign, or install WDA; a running-WDA URL route
@@ -21,7 +21,7 @@ Completion requires the device to appear in `xcrun xctrace list devices` and the
 ## Readiness conditions
 
 - Shared setup evidence confirms Appium, Xcode, and the XCUITest driver pass
-  the gates owned by `skills/setup-xcuitest/SKILL.md`.
+  the gates owned by `skills/setup/drivers/setup-xcuitest/SKILL.md`.
 - The target device appears in `xcrun xctrace list devices`.
 - The selected runtime route is one of Appium-managed `xcodebuild`, prepared
   prebuilt WDA, preinstalled WDA, or an already running WDA endpoint.

@@ -7,7 +7,7 @@ id: appium.setup.examples.safari
 
 # Example: Safari Setup
 
-Follow `skills/setup-safari/SKILL.md` for macOS Safari setup. Use this example
+Follow `skills/setup/drivers/setup-safari/SKILL.md` for macOS Safari setup. Use this example
 only for its final server check after the Skill has applied the selected
 command mode, authorization boundaries, and required gates.
 

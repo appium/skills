@@ -531,18 +531,22 @@ test("repository validator detects broken links, metadata, syntax, and whitespac
     const result = spawnSync("git", ["-C", dir, ...args], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
   };
-  mkdirSync(path.join(dir, "skills/example/agents"), { recursive: true });
+  mkdirSync(path.join(dir, "skills/setup/drivers/example/agents"), { recursive: true });
   mkdirSync(path.join(dir, "contexts"));
   mkdirSync(path.join(dir, "tools"));
   writeFileSync(path.join(dir, "AGENTS.md"), "# Guide\n");
-  const skillPath = path.join(dir, "skills/example/SKILL.md");
+  writeFileSync(path.join(dir, "skills/setup/SKILL.md"),
+    '---\nname: setup\ndescription: Router\n---\nRead `skills/setup/drivers/example/SKILL.md`.\n');
+  const skillPath = path.join(dir, "skills/setup/drivers/example/SKILL.md");
   writeFileSync(skillPath, '---\nname: example\ndescription: Example\n---\nRead `contexts/example.md`.\n');
   writeFileSync(path.join(dir, "contexts/example.md"), "Example\n");
   writeFileSync(path.join(dir, "tools/check.mjs"), "export const ok = true;\n");
   git("init", "--quiet"); git("add", ".");
   git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--quiet", "-m", "fixture");
-  assert.equal(validateRepository(dir, { all: true }).summary.requiredOk, true);
-  const uiPath = path.join(dir, "skills/example/agents/openai.yaml");
+  const initial = validateRepository(dir, { all: true });
+  assert.equal(initial.summary.requiredOk, true);
+  assert.equal(initial.summary.skillsChecked, 2);
+  const uiPath = path.join(dir, "skills/setup/drivers/example/agents/openai.yaml");
   writeFileSync(uiPath, 'interface:\n  display_name: Example\n  short_description: Example\n  default_prompt: Use $wrong\n');
   assert.ok(validateRepository(dir).errors.some((item) => /wrong skill/.test(item.message)));
   rmSync(uiPath);

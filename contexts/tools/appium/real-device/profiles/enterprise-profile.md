@@ -7,7 +7,7 @@ id: appium.real-device.profiles.enterprise-profile
 
 # Enterprise Profile
 
-Base skill: `skills/xcuitest-real-device-config/SKILL.md`
+Base skill: `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
 Use this profile when the WDA app is signed with an enterprise provisioning profile.
 

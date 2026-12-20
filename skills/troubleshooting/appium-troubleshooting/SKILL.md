@@ -25,13 +25,13 @@ When evidence identifies a prerequisite, installation, or doctor failure,
 finish the current troubleshooting handoff and continue with the exact setup
 Skill:
 
-- UiAutomator2: `skills/setup-uiautomator2/SKILL.md`
-- Espresso: `skills/setup-espresso/SKILL.md`
-- XCUITest: `skills/setup-xcuitest/SKILL.md`
+- UiAutomator2: `skills/setup/drivers/setup-uiautomator2/SKILL.md`
+- Espresso: `skills/setup/drivers/setup-espresso/SKILL.md`
+- XCUITest: `skills/setup/drivers/setup-xcuitest/SKILL.md`
 
 For real-device signing, provisioning, or WDA deployment, the XCUITest setup
 Skill owns the only continuation to
-`skills/xcuitest-real-device-config/SKILL.md`.
+`skills/configuration/xcuitest-real-device-config/SKILL.md`.
 
 ## Required inputs
 

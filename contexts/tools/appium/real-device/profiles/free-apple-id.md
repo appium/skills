@@ -7,7 +7,7 @@ id: appium.real-device.profiles.free-apple-id
 
 # Free Apple ID Signing Profile
 
-Base skill: `skills/xcuitest-real-device-config/SKILL.md`
+Base skill: `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
 Use this profile when the user signs WDA with a free Apple ID.
 

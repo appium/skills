@@ -17,9 +17,9 @@ metadata:
 
 Use this Skill to prepare or repair UiAutomator2 prerequisites selected by
 `skills/setup/SKILL.md` or handed off by
-`skills/appium-troubleshooting/SKILL.md`. After required setup checks pass,
+`skills/troubleshooting/appium-troubleshooting/SKILL.md`. After required setup checks pass,
 route an existing UiAutomator2 session or command failure back to
-`skills/appium-troubleshooting/SKILL.md`. Load FFmpeg or bundletool only when
+`skills/troubleshooting/appium-troubleshooting/SKILL.md`. Load FFmpeg or bundletool only when
 the user explicitly requested that capability.
 
 ## Required inputs

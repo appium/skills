@@ -10,22 +10,32 @@ Each workflow includes or delegates to a self-improvement prompt in the loaded c
 
 ## Available Skills
 
+Skills are grouped by workflow. Start at [setup](skills/setup/SKILL.md) for
+driver selection. Each directory under `skills/setup/drivers/` contains an
+independently callable Skill. Configuration, troubleshooting, utilities and
+development have their own groups.
+
+When migrating from the flat layout, update file paths using the table below.
+Skill names and invocation prompts are unchanged. For clients that scan only
+one level, register individual Skill directories and keep the repository root
+available for shared references and tools.
+
 | Skill | Description |
 |---|---|
 | [setup](skills/setup/SKILL.md) | Selects and coordinates the exact driver-specific setup Skills requested by the user |
-| [android-cli](skills/android-cli/SKILL.md) | Bootstraps missing SDK tools or compares native UI with Android CLI on a separate test run |
-| [setup-uiautomator2](skills/setup-uiautomator2/SKILL.md) | Prepares and verifies Appium UiAutomator2 and Android prerequisites |
-| [setup-espresso](skills/setup-espresso/SKILL.md) | Prepares and verifies Appium Espresso and Android prerequisites |
-| [setup-flutter](skills/setup-flutter/SKILL.md) | Prepares Appium Flutter Driver for Android, iOS, native macOS and Windows, and Flutter web in desktop Chrome or Windows Edge |
-| [setup-chromium](skills/setup-chromium/SKILL.md) | Prepares and verifies Appium Chromium and a desktop Chromium browser |
-| [setup-gecko](skills/setup-gecko/SKILL.md) | Prepares and verifies Appium Gecko and Firefox |
-| [setup-mac2](skills/setup-mac2/SKILL.md) | Prepares and verifies Appium Mac2 on macOS |
-| [setup-safari](skills/setup-safari/SKILL.md) | Prepares and verifies Appium Safari on macOS |
-| [setup-wincore](skills/setup-wincore/SKILL.md) | Prepares and verifies Appium WinCore for native Windows desktop apps |
-| [setup-xcuitest](skills/setup-xcuitest/SKILL.md) | Prepares and verifies shared Appium XCUITest prerequisites and continues to real-device configuration when applicable |
-| [prepare-development-environment](skills/prepare-development-environment/SKILL.md) | Prepares this repository for local development and validation by checking Git, Node, npm, helper scripts, Skill structure, repository-local paths, and JavaScript syntax |
-| [appium-troubleshooting](skills/appium-troubleshooting/SKILL.md) | Diagnoses implemented UiAutomator2 startup, transport, and locator failures, Espresso server-build, Compose, startup, subdriver, and locator failures, or XCUITest WDA, startup, device-state, and element-lookup failures, re-checking the smallest reproduction after each fix |
-| [xcuitest-real-device-config](skills/xcuitest-real-device-config/SKILL.md) | Continues from XCUITest setup to prepare a real iOS/tvOS device |
+| [android-cli](skills/utilities/android-cli/SKILL.md) | Bootstraps missing SDK tools or compares native UI with Android CLI on a separate test run |
+| [setup-uiautomator2](skills/setup/drivers/setup-uiautomator2/SKILL.md) | Prepares and verifies Appium UiAutomator2 and Android prerequisites |
+| [setup-espresso](skills/setup/drivers/setup-espresso/SKILL.md) | Prepares and verifies Appium Espresso and Android prerequisites |
+| [setup-flutter](skills/setup/drivers/setup-flutter/SKILL.md) | Prepares Appium Flutter Driver for Android, iOS, native macOS and Windows, and Flutter web in desktop Chrome or Windows Edge |
+| [setup-chromium](skills/setup/drivers/setup-chromium/SKILL.md) | Prepares and verifies Appium Chromium and a desktop Chromium browser |
+| [setup-gecko](skills/setup/drivers/setup-gecko/SKILL.md) | Prepares and verifies Appium Gecko and Firefox |
+| [setup-mac2](skills/setup/drivers/setup-mac2/SKILL.md) | Prepares and verifies Appium Mac2 on macOS |
+| [setup-safari](skills/setup/drivers/setup-safari/SKILL.md) | Prepares and verifies Appium Safari on macOS |
+| [setup-wincore](skills/setup/drivers/setup-wincore/SKILL.md) | Prepares and verifies Appium WinCore for native Windows desktop apps |
+| [setup-xcuitest](skills/setup/drivers/setup-xcuitest/SKILL.md) | Prepares and verifies shared Appium XCUITest prerequisites and continues to real-device configuration when applicable |
+| [prepare-development-environment](skills/development/prepare-development-environment/SKILL.md) | Prepares this repository for local development and validation by checking Git, Node, npm, helper scripts, Skill structure, repository-local paths, and JavaScript syntax |
+| [appium-troubleshooting](skills/troubleshooting/appium-troubleshooting/SKILL.md) | Diagnoses implemented UiAutomator2 startup, transport, and locator failures, Espresso server-build, Compose, startup, subdriver, and locator failures, or XCUITest WDA, startup, device-state, and element-lookup failures, re-checking the smallest reproduction after each fix |
+| [xcuitest-real-device-config](skills/configuration/xcuitest-real-device-config/SKILL.md) | Continues from XCUITest setup to prepare a real iOS/tvOS device |
 
 ## Reliable Execution Notes
 

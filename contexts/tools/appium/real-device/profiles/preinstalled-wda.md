@@ -7,7 +7,7 @@ id: appium.real-device.profiles.preinstalled-wda
 
 # Preinstalled WDA Profile
 
-Base skill: `skills/xcuitest-real-device-config/SKILL.md`
+Base skill: `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
 Use this profile when the user wants Appium to launch an already installed WDA runner.
 

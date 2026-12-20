@@ -19,9 +19,9 @@ metadata:
 Prepare shared Appium XCUITest prerequisites for iOS or tvOS. For a simulator,
 complete this Skill after doctor and smoke checks pass. For a real device,
 complete these shared prerequisites first and then continue with
-`skills/xcuitest-real-device-config/SKILL.md` for trust, Developer Mode,
+`skills/configuration/xcuitest-real-device-config/SKILL.md` for trust, Developer Mode,
 signing, provisioning, WebDriverAgent deployment, and connectivity. Hand later
-runtime failures to `skills/appium-troubleshooting/SKILL.md`.
+runtime failures to `skills/troubleshooting/appium-troubleshooting/SKILL.md`.
 
 ## Required inputs
 
@@ -42,7 +42,7 @@ optional FFmpeg requests.
    Require `summary.requiredOk: true` for readiness, driver evidence, and cleanup.
    Read the shared server smoke reference only if this check fails.
 5. For a real device, record passing shared-setup evidence before continuing
-   to `skills/xcuitest-real-device-config/SKILL.md`.
+   to `skills/configuration/xcuitest-real-device-config/SKILL.md`.
 
 ## XCUITest setup safety and approval constraints
 
