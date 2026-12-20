@@ -35,6 +35,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - WinCore setup: `skills/setup/drivers/setup-wincore/SKILL.md`
 - Appium Session Validation: `skills/automation/appium-session-validation/SKILL.md`
 - XCUITest setup: `skills/setup/drivers/setup-xcuitest/SKILL.md`
+- Appium Log Analysis: `skills/troubleshooting/appium-log-analysis/SKILL.md`
 - Existing Appium failures: `skills/troubleshooting/appium-troubleshooting/SKILL.md`
 - iOS or tvOS real-device XCUITest continuation:
   `skills/configuration/xcuitest-real-device-config/SKILL.md`
