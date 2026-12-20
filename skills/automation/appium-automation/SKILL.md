@@ -1,6 +1,6 @@
 ---
 name: appium-automation
-description: Perform a requested mobile UI task through Appium MCP or a WebDriver client, checking the resulting app state after each action. Use for live navigation and interaction, not read-only locator discovery, environment setup or test code generation.
+description: Use for one-off actions in a live mobile app through Appium MCP or WebDriver, including opening an app, navigating to a screen, scrolling, tapping or typing in an existing session. Check the interaction boundaries before planning actions and verify each resulting state. Exclude setup, read-only locator discovery and test generation.
 metadata:
   renma.id: skill.appium-automation
   renma.published-entrypoint: "true"
