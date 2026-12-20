@@ -22,6 +22,14 @@ Avoid replaying a mutation while waiting for the UI to settle.
 | Switch context | Verify active context and a known native or HTML marker |
 | Submit | Confirm a receipt or other unique completion state without resubmission |
 
+A foreground package can match while a system dialog owns the visible UI.
+Check the title and owner of the current window before acting. An Android
+app-not-responding dialog may name a different app. If an approved action
+such as Wait is appropriate, perform it once, then poll for both the
+dialog to disappear and the intended app marker to appear. The first
+snapshot may still show the old dialog. Stop on persistence or recurrence
+rather than closing another app or tapping through the overlay.
+
 For a partly covered field, check focus, keyboard and overlays before
 clearing. If old content remains, stop before appending replacement text.
 Do not expose protected input to verify it.
