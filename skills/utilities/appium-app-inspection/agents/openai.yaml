@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium App Inspection"
+  short_description: "Check mobile app metadata and target compatibility"
+  default_prompt: "Use $appium-app-inspection to inspect this app package and suggest a compatible Appium target."

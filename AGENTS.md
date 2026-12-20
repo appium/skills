@@ -22,6 +22,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - Appium setup selection: `skills/setup/SKILL.md`
 - Appium MCP client and server setup: `skills/setup/integrations/setup-appium-mcp/SKILL.md`
 - Optional Android CLI bootstrap or native UI comparison: `skills/utilities/android-cli/SKILL.md`
+- Appium App Inspection: `skills/utilities/appium-app-inspection/SKILL.md`
 - UiAutomator2 setup: `skills/setup/drivers/setup-uiautomator2/SKILL.md`
 - Espresso setup: `skills/setup/drivers/setup-espresso/SKILL.md`
 - Flutter setup: `skills/setup/drivers/setup-flutter/SKILL.md`
