@@ -27,6 +27,18 @@ mapping or an unambiguous command sequence before joining streams.
   outcome. A later invalid session error during cleanup can obscure the
   original failure.
 
+For a session that returns 200 but opens the wrong screen, separate
+these observations in the timeline.
+
+1. Did the driver launch the requested activity or skip it because a
+   process was already running with noReset? A start command for the
+   Appium Settings helper does not prove that the target launched.
+2. Compare the target's app state with the current package at lookup time.
+   A background process and a foreground launcher can coexist.
+3. Check the active window in the source. A system dialog can cover the
+   right foreground package. Record its owner independently and avoid
+   attributing an unrelated app's failure to the target.
+
 Example with relative server times and stable aliases.
 
 ```text
