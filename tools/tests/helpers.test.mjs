@@ -134,7 +134,7 @@ function checkGuidance(driver, report, id, recheck) {
 }
 
 test("setup guidance distinguishes failed inspection, missing drivers and doctor failures", () => {
-  for (const driver of ["chromium", "espresso", "gecko", "mac2", "safari", "uiautomator2", "wincore", "xcuitest"]) {
+  for (const driver of ["chromium", "espresso", "flutter", "gecko", "mac2", "safari", "uiautomator2", "wincore", "xcuitest"]) {
     const version = { ok: false };
     const list = { ok: false };
     const report = {
@@ -203,11 +203,13 @@ function environmentFixture(t, driver) {
   const shim = `#!/usr/bin/env node
 const name = process.argv[1].split(/[\\\\/]/).pop().replace(/\\.mjs$/, "");
 if (name === "appium") {
-  if (process.argv[2] === "-v") console.log("3.5.2");
+  if (process.argv[2] === "-v") console.log(process.env.TEST_APPIUM_VERSION ?? "3.5.2");
   else if (process.argv[3] === "list") {
     console.log(process.env.TEST_LIST ?? JSON.stringify({[process.env.TEST_DRIVER]: {version: "12.8.2"}}));
     if (process.env.TEST_LIST_WARNING) console.error(process.env.TEST_LIST_WARNING);
   } else if (process.argv[3] === "doctor") {
+    if (process.env.TEST_SKIP && (process.env[process.env.TEST_SKIP] !== "1" ||
+        Boolean(process.env.SKIP_ANDROID) === Boolean(process.env.SKIP_IOS))) process.exit(2);
     process[process.env.TEST_DOCTOR_STREAM].write(process.env.TEST_DOCTOR_OUTPUT);
     process.exitCode = Number(process.env.TEST_DOCTOR_EXIT);
   } else process.exitCode = 1;
@@ -225,8 +227,8 @@ else console.log("fixture version 1.0");
     launcher(dir, name, shim, name === "sdkmanager" ? ".bat" : ".cmd");
   }
   const cli = fileURLToPath(new URL(`../appium/setup/scripts/check-${driver}-env.mjs`, import.meta.url));
-  return (env) => {
-    const result = spawnSync(process.execPath, [cli, "--format", "summary"], {
+  return (env, args = []) => {
+    const result = spawnSync(process.execPath, [cli, "--format", "summary", ...args], {
       cwd: dir, encoding: "utf8", timeout: 30000,
       env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`,
         ANDROID_HOME: dir, ANDROID_SDK_ROOT: dir, TEST_DRIVER: driver,
@@ -237,6 +239,36 @@ else console.log("fixture version 1.0");
     return JSON.parse(result.stdout);
   };
 }
+
+test("Flutter scopes doctor to the requested mobile platform and checks the server version", (t) => {
+  assert.equal(parseOptions(["--driver", "flutter"]).driver, "flutter");
+  const inspect = environmentFixture(t, "flutter");
+  const env = { TEST_LIST: '{"flutter":{"version":"4.7.0"}}', SKIP_ANDROID: "1", SKIP_IOS: "1" };
+  const android = ["--target", "android"];
+  assert.equal(inspect({ ...env, TEST_SKIP: "SKIP_IOS" }, android).summary.requiredOk, true);
+  assert.equal(inspect({ ...env, TEST_DOCTOR_EXIT: "1" }, android).nextActions[0].id, "check-doctor");
+  assert.equal(inspect({ ...env, TEST_APPIUM_VERSION: "4.0.0" }, android).nextActions[0].id, "check-driver-version");
+  const ios = inspect({ ...env, TEST_SKIP: "SKIP_ANDROID" }, ["--target", "ios"]);
+  assert.equal(ios.summary.requiredOk, process.platform === "darwin");
+  if (process.platform !== "darwin") assert.equal(ios.nextActions[0].id, "check-flutter-host");
+});
+
+test("Flutter desktop and web check target prerequisites without mobile doctor", (t) => {
+  const inspect = environmentFixture(t, "flutter");
+  const env = { TEST_LIST: '{"flutter":{"version":"6.1.4"}}', TEST_APPIUM_VERSION: "4.0.0",
+    CHROMEDRIVER_EXECUTABLE: process.execPath, MSEDGEDRIVER_EXECUTABLE: process.execPath };
+  for (const [target, supported] of [["windows", windows], ["macos", process.platform === "darwin"],
+    ["chrome", true], ["edge", windows]]) {
+    const report = inspect(env, ["--target", target]);
+    assert.equal(report.summary.requiredOk, supported, target);
+    assert.deepEqual(report.doctorEvidence, []);
+    if (!supported) assert.equal(report.nextActions[0].id, "check-flutter-host");
+  }
+  const chrome = ["--target", "chrome"];
+  assert.equal(inspect({ ...env, CHROMEDRIVER_EXECUTABLE: "relative" }, chrome).nextActions[0].id, "check-webdriver");
+  assert.equal(inspect({ ...env, TEST_APPIUM_VERSION: "3.5.2", TEST_LIST: '{"flutter":"4.2.2"}' },
+    chrome).nextActions[0].id, "check-driver-version");
+});
 
 test("WinCore gates Windows, server compatibility and optional doctor support", (t) => {
   assert.equal(parseOptions(["--driver", "wincore"]).driver, "wincore");

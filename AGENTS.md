@@ -23,6 +23,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - Optional Android CLI bootstrap or native UI comparison: `skills/android-cli/SKILL.md`
 - UiAutomator2 setup: `skills/setup-uiautomator2/SKILL.md`
 - Espresso setup: `skills/setup-espresso/SKILL.md`
+- Flutter setup: `skills/setup-flutter/SKILL.md`
 - Chromium setup: `skills/setup-chromium/SKILL.md`
 - Gecko setup: `skills/setup-gecko/SKILL.md`
 - Mac2 setup: `skills/setup-mac2/SKILL.md`

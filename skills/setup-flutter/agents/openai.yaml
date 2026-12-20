@@ -1,0 +1,4 @@
+interface:
+  display_name: "Set Up Flutter Driver"
+  short_description: "Prepare and verify Appium Flutter Driver"
+  default_prompt: "Use $setup-flutter to prepare and verify Appium Flutter Driver."

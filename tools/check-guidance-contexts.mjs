@@ -35,6 +35,11 @@ function* blockers(driver) {
       yield driver === "espresso" ? { android: {}, summary } : { android: { ok: true, summary } };
     }
   }
+  if (driver === "flutter") {
+    yield { summary: { hostSupported: false } };
+    yield { appium, summary: { driverInstalled: true, driverCompatible: false } };
+    yield { appium, summary: { driverInstalled: true, webDriverOk: false } };
+  }
   if (driver === "wincore") {
     yield { summary: { windowsHost: false } };
     yield { appium, summary: { driverInstalled: true, winCoreCompatible: false } };
