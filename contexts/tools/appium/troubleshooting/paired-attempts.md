@@ -27,6 +27,14 @@ confounders. Do not infer ordering from unsynchronized host clocks.
 | Native lookup follows a web step | Record active context at the boundary and verify restoration |
 | CI starts on another screen | Compare permissions, locale, app data and startup activity before changing waits |
 
+To test suspected state leakage, alternate two authorized prior screens
+in a fixed order. Record both the screen left by the previous action and
+the screen observed after fixture setup. Repeat the same order with only
+the fixture restoring the required start screen. Keep the test and its
+assertions unchanged. Separate fixture failures from tests that ran.
+Label deliberate perturbations as a controlled experiment and report
+counts by starting condition, not as a production flake rate.
+
 Example: two of ten first attempts timed out. Both retries passed.
 Report 2/10 initial failures and 2/2 retry recoveries. If the changed
 condition yields 0/10 initial failures, report the observation and sample
