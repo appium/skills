@@ -1,0 +1,4 @@
+interface:
+  display_name: "Set Up Appium MCP"
+  short_description: "Connect an MCP client to Appium and verify tool discovery"
+  default_prompt: "Use $setup-appium-mcp to configure Appium MCP and verify its tools."
