@@ -1,6 +1,6 @@
 ---
 name: appium-flaky-test-analysis
-description: Investigate intermittent Appium test failures by comparing attempts, isolating one variable and checking a targeted change. Use for sporadic timeouts, order dependence or CI-only instability. Route consistent supported driver failures to appium-troubleshooting.
+description: Use when an Appium, XCUITest or UiAutomator2 test fails intermittently, passes on retry, passes alone but fails in a suite, or flakes only in CI. Consult the comparison steps before planning reruns. Compare passing and failing attempts and isolate one variable. Route consistent driver failures to appium-troubleshooting.
 metadata:
   renma.id: skill.appium-flaky-test-analysis
   renma.published-entrypoint: "true"
