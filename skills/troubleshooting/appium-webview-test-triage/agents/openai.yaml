@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium WebView Test Triage"
+  short_description: "Diagnose timing and redraw failures in WebView tests"
+  default_prompt: "Use $appium-webview-test-triage to trace this failed WebView step and verify the smallest supported repair."
