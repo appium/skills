@@ -38,6 +38,8 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - Appium Log Analysis: `skills/troubleshooting/appium-log-analysis/SKILL.md`
 - Existing Appium failures: `skills/troubleshooting/appium-troubleshooting/SKILL.md`
 - Appium Flaky Test Analysis: `skills/troubleshooting/appium-flaky-test-analysis/SKILL.md`
+- Appium WebView Test Triage: `skills/troubleshooting/appium-webview-test-triage/SKILL.md`
+- Appium Native Test Triage: `skills/troubleshooting/appium-native-test-triage/SKILL.md`
 - iOS or tvOS real-device XCUITest continuation:
   `skills/configuration/xcuitest-real-device-config/SKILL.md`
 
