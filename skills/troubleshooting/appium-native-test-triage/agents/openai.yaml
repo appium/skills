@@ -1,4 +1,4 @@
 interface:
   display_name: "Appium Native Test Triage"
-  short_description: "Trace failed native test steps through UI changes"
-  default_prompt: "Use $appium-native-test-triage to diagnose this failed native test step and verify a focused repair."
+  short_description: "Diagnose native test failures or audit action order"
+  default_prompt: "Use $appium-native-test-triage to diagnose this native step and verify a focused repair, or check action order if the test passed."
