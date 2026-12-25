@@ -8,6 +8,7 @@ metadata:
   renma.owner: appium
   renma.tags: '["automation","test-authoring"]'
   renma.requires-context: '["contexts/tools/appium/automation/locator-selection.md","contexts/tools/appium/automation/action-verification.md"]'
+  renma.optional-context: '["contexts/tools/appium/automation/mcp-walkthrough.md"]'
   renma.security-profile: appium-local-workflows
 ---
 
@@ -26,6 +27,11 @@ chosen client and required configuration. Keep credentials and device
 identifiers in runtime configuration.
 
 ## Turn observations into code
+
+For a recorded or live Appium MCP walkthrough, load
+`contexts/tools/appium/automation/mcp-walkthrough.md` before session
+creation or code generation. Check Simulator build assumptions and
+translate locator and visibility checks into the target client's API.
 
 1. Load `contexts/tools/appium/automation/locator-selection.md` and
    `contexts/tools/appium/automation/action-verification.md`. Start with
