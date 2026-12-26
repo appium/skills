@@ -43,7 +43,7 @@ available for shared references and tools.
 | [appium-troubleshooting](skills/troubleshooting/appium-troubleshooting/SKILL.md) | Diagnoses implemented UiAutomator2 startup, transport, and locator failures, Espresso server-build, Compose, startup, subdriver, and locator failures, or XCUITest WDA, startup, device-state, and element-lookup failures, re-checking the smallest reproduction after each fix |
 | [appium-flaky-test-analysis](skills/troubleshooting/appium-flaky-test-analysis/SKILL.md) | Compares intermittent failures against passing attempts and checks a focused change |
 | [appium-webview-test-triage](skills/troubleshooting/appium-webview-test-triage/SKILL.md) | Traces a failed WebView step through redraws and pending results, with optional MCP snapshots |
-| [appium-native-test-triage](skills/troubleshooting/appium-native-test-triage/SKILL.md) | Compares native observations and command evidence to diagnose a failed test step |
+| [appium-native-test-triage](skills/troubleshooting/appium-native-test-triage/SKILL.md) | Diagnoses native test failures and checks action order even when assertions pass |
 | [xcuitest-real-device-config](skills/configuration/xcuitest-real-device-config/SKILL.md) | Continues from XCUITest setup to prepare a real iOS/tvOS device |
 
 ## Reliable Execution Notes

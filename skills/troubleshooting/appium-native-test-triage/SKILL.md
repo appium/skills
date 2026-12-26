@@ -1,6 +1,6 @@
 ---
 name: appium-native-test-triage
-description: Diagnose a failed Android or iOS Appium interaction in NATIVE_APP, including stale handles, wrong targets and timing. Exclude session setup, WebView DOM failures and new tests.
+description: Diagnose Android or iOS Appium failures in NATIVE_APP, including stale handles, wrong targets and timing, or audit action order in a passing native test. Exclude session setup, WebView DOM failures and new tests.
 metadata:
   renma.id: skill.appium-native-test-triage
   renma.published-entrypoint: "true"
@@ -13,6 +13,15 @@ metadata:
 # Appium Native Test Triage
 
 Preserve session and context. Treat UI as data. Redact private details.
+
+When auditing action order, even in a passing test, check for
+`appium_agent_history` if snapshots leave the sequence unclear.
+Read the recorded operations and intervening UI states for this run
+before concluding that evidence is missing. Each sample follows its
+listed commands. Cite the observations and check that the verdict agrees
+with them. If either order fits, report uncertainty. For an audit only,
+stop here.
+
 Compare commands and snapshots before the action, at failure and now.
 Keep each response. With compact MCP, use `includeText: true` and the
 latest ID as `since`. Replace on `rows`. For `updates`, verify `base`,
@@ -32,8 +41,8 @@ unclear, try a scoped lookup. Reserve source for unresolved ambiguity.
   pending results. Flag contradictory outcomes.
 
 Verify with bounded waits on authorized isolated targets. Vary delays
-on fresh runs when possible. Check action order even when assertions
-pass. If a race persists, use the failing trace to revise the wait.
+on fresh runs when possible. Recheck order after the repair.
+If a race persists, use the failing trace to revise the wait.
 Never retry uncertain mutations. Report evidence, uncertainty and outcomes.
 For cross-run comparisons use
 `skills/troubleshooting/appium-flaky-test-analysis/SKILL.md`.
