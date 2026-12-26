@@ -30,6 +30,24 @@ This page is a compact entry point into the official XCUITest troubleshooting gu
 | System alert blocks the test | whether the alert should be explicitly handled or automatically accepted/dismissed | enabling auto-alert handling without matching test intent |
 | One simulator behaves differently from others | one clean shutdown and retry | erase/reset before confirming corruption |
 
+## A system alert is missing from the app source
+
+1. A control behind a permission prompt can still report `hittable=true`.
+   Before retrying a tap, use `appium_alert` with `action=get_text` to
+   identify the requesting app and permission. Check that the current
+   action triggered the request, especially after a failed run.
+2. If the prompt is present but its buttons are missing from the app XML,
+   read `respectSystemAlerts` with `appium_driver_settings` (`action=get`).
+   Save the original value. If false, temporarily set it to true with
+   `action=update`. Refresh the source and repeat the button lookup.
+3. Verify the alert and a unique button matching the intended response.
+   Use `appium_alert` with the authorized action and the exact localized
+   `buttonLabel`. Stop if the prompt or intended response is unclear.
+4. Within a bounded wait, verify both that the alert disappeared and that
+   the app reached the expected state, such as a change from pending to
+   denied. Reacquire the next app control before continuing. Restore and
+   verify the original setting in cleanup, even if a check fails.
+
 ## WDA diagnostics
 
 Use the helper only for WDA symptoms. Reuse current Xcode and doctor evidence
