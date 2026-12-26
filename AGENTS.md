@@ -23,6 +23,7 @@ Use this file to choose the correct Appium skill entrypoint and shared execution
 - Appium UI Automation: `skills/automation/appium-automation/SKILL.md`
 - Appium MCP client and server setup: `skills/setup/integrations/setup-appium-mcp/SKILL.md`
 - Appium Screen Inspection: `skills/automation/appium-inspect/SKILL.md`
+- Appium Test Authoring: `skills/automation/appium-test-authoring/SKILL.md`
 - Optional Android CLI bootstrap or native UI comparison: `skills/utilities/android-cli/SKILL.md`
 - Appium App Inspection: `skills/utilities/appium-app-inspection/SKILL.md`
 - UiAutomator2 setup: `skills/setup/drivers/setup-uiautomator2/SKILL.md`

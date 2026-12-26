@@ -1,0 +1,4 @@
+interface:
+  display_name: "Appium Test Authoring"
+  short_description: "Turn a mobile scenario into a standalone Appium test"
+  default_prompt: "Use $appium-test-authoring to turn this MCP walkthrough into a regression test using our existing Appium fixtures."
