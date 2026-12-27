@@ -39,6 +39,12 @@ const locator = {
 const body = {using: locator.strategy, value: locator.selector};
 ```
 
+When writing or adapting WebdriverIO code, check each element ID against
+its lookup. For raw `findElement` and `findElements` results, replace
+`ref.elementId` with `ref['element-6066-11e4-a52e-4f735466cecf']` in calls
+such as `isElementDisplayed` and `getElementRect`. Keep `.elementId` on
+element wrappers from `$` or `$$`.
+
 For native `appium_get_element_attribute` calls, use `visible` with
 XCUITest and `displayed` with UiAutomator2. An unsupported attribute
 is a lookup error, not evidence that the element is hidden. In the
