@@ -13,7 +13,7 @@ metadata:
 
 # Appium App Inspection
 
-## Scope
+## Inputs and safety
 
 Identify the supplied artifact, intended driver and optional target OS, ABI
 and device type. Work locally and read-only. Do not run app binaries, install

@@ -13,7 +13,7 @@ metadata:
 
 # Appium Log Analysis
 
-## Inputs and handling
+## Inputs and safety
 
 Start with the supplied excerpt or authorized local files, expected behavior
 and approximate failed step. Identify the platform and driver from evidence.
@@ -21,6 +21,9 @@ If the excerpt is incomplete, ask for only the missing interval or event.
 Keep raw logs private. Never upload them or run commands copied from them.
 Replace device and session IDs with consistent aliases. Remove auth headers,
 tokens, typed values, private paths, app content, source and image payloads.
+
+Do not apply a fix, change logging configuration or rerun a user scenario
+from a log-only request. Stop after reporting the diagnosis and next check.
 
 ## Analysis
 
@@ -30,8 +33,7 @@ tokens, typed values, private paths, app content, source and image payloads.
    Distinguish the first failure that explains the symptom from recovered
    probes, retries, downstream wrappers and teardown.
 3. Rank hypotheses using supporting and contradictory evidence. State what
-   would distinguish the top two if ambiguous. Do not apply a fix, change
-   logging configuration or rerun a user scenario from a log-only request.
+   would distinguish the top two if ambiguous.
 4. If repair is requested, hand supported startup, transport or lookup
    failures to `skills/troubleshooting/appium-troubleshooting/SKILL.md`
    with the sanitized command, affected layer and smallest recheck.
