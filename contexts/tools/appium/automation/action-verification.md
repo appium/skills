@@ -73,6 +73,15 @@ If MCP rejects a stale snapshot, drop its refs and omit `since` for a
 fresh baseline. It can show the current state, but cannot prove a past
 transition.
 
+When a batch stops before the next step, skip confirmed steps. Use any
+fresh `snapshot` and `rows` in the error directly. Check the destination
+first if the screen changed. On the same screen, use the lookup result.
+
+- **No match** — Check for loading or an offscreen target. If a list
+  needs updating, prefer one safe refresh over narrowing an empty result.
+- **Multiple matches** — Narrow the scope or filter to a unique target.
+- **Replaced control** — Verify the new control's identity before using its ref.
+
 After a timeout distinguish an unchanged state, a delayed success and an
 unknown outcome. Retry only a safe repeatable action after identifying a
 changed condition. For an uncertain submission report what can be verified
