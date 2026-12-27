@@ -51,12 +51,27 @@ available, try it once within budget with the visible child's
 For native to web transitions, locate the intended window again and
 discard handles from the previous context.
 
-After `appium_agent_actions` returns `targetReached: false`, the action
-has already run and the tool has rechecked the screen. If feedback
-could arrive late, take one fresh snapshot with `includeText: true`.
-If nothing changed, report the outcome as unconfirmed. Keep polling
-within budget only for a pending state, new progress or a known delay.
-Never replay the action just to verify it.
+Use `untilLabel` for confirmation text after tapping a plain button.
+If the label was already visible, use `watch` with `until: "appeared"`
+to verify it disappears and returns. An ambiguous label does not prove
+disappearance. Use `checked` or `unchecked` only for a boolean third
+field in the row. Omit `until` to sample brief feedback. WebView timelines
+support neither `watch` nor `untilLabel`.
+
+After `appium_agent_actions` returns `targetReached: false`, inspect the
+returned rows, updates, text and transitions first. The steps already
+ran. Never replay them just to verify the outcome.
+
+If the outcome is still unclear and feedback may arrive late, recheck
+once within budget using `appium_agent_snapshot` with the latest
+snapshot ID as `since`. Reuse
+`untilLabel` for presence or `watch` for a transition, never both.
+If neither is available, request `includeText: true` for status text.
+Stop on no progress and report any unconfirmed outcome.
+
+If MCP rejects a stale snapshot, drop its refs and omit `since` for a
+fresh baseline. It can show the current state, but cannot prove a past
+transition.
 
 After a timeout distinguish an unchanged state, a delayed success and an
 unknown outcome. Retry only a safe repeatable action after identifying a
