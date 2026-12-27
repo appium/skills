@@ -7,7 +7,7 @@ metadata:
   renma.title: Appium App Inspection
   renma.owner: appium
   renma.tags: '["utilities","app-inspection"]'
-  renma.optional-context: '["contexts/tools/appium/utilities/android-package.md","contexts/tools/appium/utilities/ios-package.md"]'
+  renma.optional-context: '["contexts/tools/appium/utilities/android-package.md","contexts/tools/appium/utilities/ios-package.md","contexts/tools/appium/capabilities.md"]'
   renma.security-profile: appium-local-workflows
 ---
 
@@ -32,7 +32,7 @@ resolve which one the user intends before selecting a launch target.
    `adb -s <serial> shell getprop ro.build.version.sdk`, or compare the
    selected Xcode destination and runtime using `xcrun simctl list devices available`
    for simulators or `xcrun devicectl list devices` for devices.
-3. For a capability proposal load @capabilities.
+3. When proposing capabilities, load `contexts/tools/appium/capabilities.md`.
    Use `appium:app` only for an installable artifact accessible to the
    server. For an already installed app use the confirmed Android package
    and activity or iOS bundle ID. Label illustrative paths and unknowns.
