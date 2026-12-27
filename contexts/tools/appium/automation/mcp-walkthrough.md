@@ -20,6 +20,18 @@ Keep this choice in the session configuration for the intended target.
 
 ## Translate each interaction
 
+When a runner provides `appium_agent_history`, read each sample after
+its commands. Pair every mutation with a verified locator and the
+intended postcondition. Row positions can change after a redraw. If
+the history only identifies a command type, recover the target from
+the runner step or a scoped lookup before writing the test.
+
+Translate the observed transition into a bounded client wait. For
+example, after refreshing seats, locate the seat again before tapping.
+After checking availability, wait for a unique enabled Reserve button,
+tap it once outside the wait, then assert the booking confirmation.
+Keep sample timings as evidence instead of copying them as sleeps.
+
 Use a snapshot ref only with the snapshot that supplied it. Record the
 target's context, scope and verified locator before navigation. After
 the action, query the destination afresh. For example, an iOS Settings
