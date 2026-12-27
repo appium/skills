@@ -525,6 +525,29 @@ test("smoke CLI uses global mode by default and supports an explicit local depen
 });
 
 
+function utilitySkill(name) {
+  const file = new URL(`../../skills/utilities/${name}/SKILL.md`, import.meta.url);
+  const skill = readFileSync(file, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+  assert.ok(skill, `Missing frontmatter for ${name}`);
+  return { frontmatter: skill[1], body: skill[2] };
+}
+
+test("Android CLI is directly discoverable without a driver setup handoff", () => {
+  const { frontmatter } = utilitySkill("android-cli");
+  assert.match(frontmatter, /^  renma\.published-entrypoint: (["'])true\1$/m);
+});
+
+test("app inspection declares and loads the shared capabilities guide on demand", () => {
+  const { frontmatter, body } = utilitySkill("appium-app-inspection");
+  const guide = "contexts/tools/appium/capabilities.md";
+  const optional = frontmatter.match(/^  renma\.optional-context: .+$/m);
+  const required = frontmatter.match(/^  renma\.requires-context: .+$/m);
+  assert.ok(optional?.[0].includes(guide), "Missing optional capabilities guide");
+  assert.ok(!required?.[0].includes(guide), "Package inspection alone should not require capabilities");
+  assert.ok(body.includes(guide), "The workflow should point to the capabilities guide");
+  assert.doesNotMatch(body, /@capabilities\b/);
+});
+
 test("repository validator detects broken links, metadata, syntax, and whitespace", (t) => {
   const dir = temporary(t);
   const git = (...args) => {

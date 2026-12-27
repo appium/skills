@@ -13,12 +13,17 @@ metadata:
 
 # Appium Session Validation
 
-## Inputs and scope
+## Inputs and safety
 
 Resolve the server URL including base path, intended device, driver, app,
 expected screen and an identifying element. Require a dedicated test target
 and permission for launch and any installation or reset effects. Resolve
-ambiguity before creating a session. Never replace an existing session.
+ambiguity before creating a session.
+
+- Never replace an existing session. Stop and request a free, dedicated
+  target if the selected one is in use.
+- Do not dismiss permissions implicitly. Leave an unapproved prompt unchanged
+  and report the blocked step.
 
 ## Workflow
 
@@ -34,7 +39,7 @@ ambiguity before creating a session. Never replace an existing session.
    identifying element in the expected context. Check its identity and
    visibility. A system prompt or launcher is a different screen.
 4. Only if requested, perform one approved interaction and wait for a
-   specific changed state. Do not dismiss permissions implicitly.
+   specific changed state.
 5. In a finally block delete only the session created here, then stop only
    the server started here. Preserve the first failure if cleanup also fails.
 
