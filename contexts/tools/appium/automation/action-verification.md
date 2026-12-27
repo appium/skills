@@ -51,6 +51,13 @@ available, try it once within budget with the visible child's
 For native to web transitions, locate the intended window again and
 discard handles from the previous context.
 
+After `appium_agent_actions` returns `targetReached: false`, the action
+has already run and the tool has rechecked the screen. If feedback
+could arrive late, take one fresh snapshot with `includeText: true`.
+If nothing changed, report the outcome as unconfirmed. Keep polling
+within budget only for a pending state, new progress or a known delay.
+Never replay the action just to verify it.
+
 After a timeout distinguish an unchanged state, a delayed success and an
 unknown outcome. Retry only a safe repeatable action after identifying a
 changed condition. For an uncertain submission report what can be verified
