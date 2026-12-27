@@ -34,10 +34,22 @@ For a partly covered field, check focus, keyboard and overlays before
 clearing. If old content remains, stop before appending replacement text.
 Do not expose protected input to verify it.
 
-For scrolling, choose a finite gesture budget before starting. Stop on
-a repeated viewport, end marker or found target. Reacquire the target
-after movement. For native to web transitions, locate the intended window
-again and discard handles from the previous context.
+For scrolling, set a finite gesture budget. Stop at the target or an
+end marker. If the viewport repeats, do not repeat the same gesture.
+
+Treat the `appium_agent_scroll` result as a fresh observation. For a
+diff, match `base` to the saved snapshot, resize rows to `length` and
+apply `updates` first. If the target or anchor is unique in scope, use
+its ref with the returned `snapshot` directly. Skip another snapshot
+or locator lookup just to confirm that ref. Refresh on a missing or
+mismatched base, ambiguity or an intervening UI change.
+
+If a parent may have taken a horizontal swipe and `nestedSwipe` is
+available, try it once within budget with the visible child's
+`anchorRef` from that result. Stop if still blocked.
+
+For native to web transitions, locate the intended window again and
+discard handles from the previous context.
 
 After a timeout distinguish an unchanged state, a delayed success and an
 unknown outcome. Retry only a safe repeatable action after identifying a
