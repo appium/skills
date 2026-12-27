@@ -3,6 +3,7 @@ name: android-cli
 description: Use Android CLI to bootstrap missing Android SDK command-line tools or independently reproduce a native UiAutomator2 locator or tap on a dedicated test target. Use when Android CLI is requested or a second view of a missing native element would help. Route full driver setup to setup-uiautomator2 or setup-espresso and WebView issues to appium-troubleshooting.
 metadata:
   renma.id: skill.android-cli
+  renma.published-entrypoint: "true"
   renma.title: Android CLI for Appium
   renma.owner: appium
   renma.tags: '["android","setup","diagnostics"]'
