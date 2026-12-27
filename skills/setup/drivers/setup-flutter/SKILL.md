@@ -54,6 +54,7 @@ Ask before modifying app code, replacing packages, installing browsers or
 optional tools, or changing host permissions. Keep instrumentation out of
 production builds. Preserve loopback and executable trust restrictions.
 Never include the VM Service URL in reports, logs or shell history.
+Report the connection status instead.
 
 ## Completion criteria
 

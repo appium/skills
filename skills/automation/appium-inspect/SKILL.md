@@ -13,12 +13,13 @@ metadata:
 
 # Appium Screen Inspection
 
-## Scope
+## Inputs and safety
 
 Resolve the requested element, target app and screen, available session
 and permitted artifacts. Use only the specified session. For supplied source
 or images without a live session, provide candidates with explicit limits.
 Never tap, scroll, restart or dismiss a dialog during read-only inspection.
+Stop and report the obstruction if a lookup would require changing the screen.
 
 ## Workflow
 
