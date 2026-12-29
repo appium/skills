@@ -74,28 +74,53 @@ export function parseMajor(versionText) {
   return match ? Number.parseInt(match[1], 10) : null;
 }
 
-export function parseDriverVersion(output, driverName) {
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function parseDriverJsonEntry(output, driverName) {
+  let parsed;
   try {
-    const parsed = JSON.parse(output);
-    const candidate = parsed[driverName] || parsed.drivers?.[driverName];
+    parsed = JSON.parse(output);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return null;
+  }
+  const candidate = parsed[driverName] ?? parsed.drivers?.[driverName];
+  return { candidate };
+}
+
+export function parseDriverVersion(output, driverName) {
+  const jsonResult = parseDriverJsonEntry(output, driverName);
+  if (jsonResult) {
+    const { candidate } = jsonResult;
     if (typeof candidate === "string") {
       return candidate;
     }
-    if (candidate && typeof candidate === "object") {
+    if (candidate && typeof candidate === "object" && candidate.installed !== false) {
       return candidate.version || candidate.pkgVersion || "";
     }
-  } catch {
-    // Fall through to text parsing.
+    return "";
   }
 
-  const escaped = driverName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escaped = escapeRegex(driverName);
   const match = output.match(new RegExp(`${escaped}[@\\s]+([0-9][^\\s,)]*)`, "i"));
   return match ? match[1] : "";
 }
 
 export function driverInstalled(output, driverName) {
+  const jsonResult = parseDriverJsonEntry(output, driverName);
+  if (jsonResult) {
+    const { candidate } = jsonResult;
+    if (typeof candidate === "string") {
+      return Boolean(candidate);
+    }
+    return Boolean(candidate && typeof candidate === "object" && candidate.installed !== false);
+  }
   return Boolean(parseDriverVersion(output, driverName)) ||
-    new RegExp(`\\b${driverName}\\b`, "i").test(output);
+    new RegExp(`\\b${escapeRegex(driverName)}\\b`, "i").test(output);
 }
 
 export function doctorRequiredOk(output) {

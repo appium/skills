@@ -6,7 +6,7 @@ import path from "node:path";
 import http from "node:http";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { run, doctorRequiredOk, driverDoctorStatus, parseDriverVersion } from "../appium/setup/scripts/env-check-helpers.mjs";
+import { run, doctorRequiredOk, driverDoctorStatus, driverInstalled, parseDriverVersion } from "../appium/setup/scripts/env-check-helpers.mjs";
 import { summarizeReport, reportingOptions, writeReport } from "../appium/setup/scripts/reporting.mjs";
 import { smokeServer, parseOptions, serverCommand } from "../appium/setup/scripts/smoke-appium-server.mjs";
 import { withSetupGuidance } from "../appium/setup/scripts/setup-guidance.mjs";
@@ -863,4 +863,20 @@ test("WDA diagnostics helper discovers quoted DerivedData paths containing space
     if (previousUserProfile === undefined) delete process.env.USERPROFILE;
     else process.env.USERPROFILE = previousUserProfile;
   }
+});
+
+test("driverInstalled and parseDriverVersion handle JSON installed flags without regex bleed", () => {
+  const notInstalledJson = JSON.stringify({
+    chromium: { version: "1.2.3", installed: false },
+    other: { description: "supports xcuitest and chromium" },
+  });
+  assert.equal(parseDriverVersion(notInstalledJson, "chromium"), "");
+  assert.equal(driverInstalled(notInstalledJson, "chromium"), false);
+  assert.equal(driverInstalled(notInstalledJson, "xcuitest"), false);
+
+  const installedJson = JSON.stringify({
+    uiautomator2: { version: "3.1.0", installed: true },
+  });
+  assert.equal(parseDriverVersion(installedJson, "uiautomator2"), "3.1.0");
+  assert.equal(driverInstalled(installedJson, "uiautomator2"), true);
 });
